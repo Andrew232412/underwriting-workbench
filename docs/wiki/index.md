@@ -6,9 +6,11 @@ Start here. One line per page; open only what you need. Page rules: [CLAUDE.md](
 
 - [Architecture](architecture.md): layers (core, shared, features), dependency rules and how ESLint enforces them.
 - [Tooling and delivery](tooling.md): dependency policy, npm scripts, CI pipeline, Vercel, AI tooling.
+- [Mock API](mock-api.md): json-server app with roles, latency, fault injection, custom routes and a deterministic seed.
 - [Testing](testing.md): unit, component and e2e test setup and what each layer covers.
 - [Gotchas](gotchas.md): non-obvious decisions and traps, recorded as Mistake / Fix / Why.
 
 ## Decisions
 
 - [0001 Angular 22.3, zoneless, client-side rendering](decisions/0001-angular-22-zoneless-csr.md): framework version and rendering model.
+- [0002 json-server 0.17 as an Express app on Vercel](decisions/0002-mock-api-and-hosting.md): mock API technology and hosting.

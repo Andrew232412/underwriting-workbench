@@ -6,6 +6,7 @@ files:
   - src/**/*.spec.ts
   - playwright.config.ts
   - e2e/
+  - mock-api/app.test.mjs
 updated: 2026-12-03
 ---
 
@@ -17,14 +18,16 @@ Three layers. Logic and services get unit tests, interactive components get Test
 
 ## How it works
 
-| Layer     | Tooling                                                                 | Runs with     |
-| --------- | ----------------------------------------------------------------------- | ------------- |
-| Unit      | Vitest through `@angular/build:unit-test`, jsdom                        | `npm test`    |
-| Component | Angular Testing Library (`@testing-library/angular/zoneless`), jest-dom | `npm test`    |
-| E2E       | Playwright (Chromium, 1440×900), `@axe-core/playwright`                 | `npm run e2e` |
+| Layer     | Tooling                                                                 | Runs with          |
+| --------- | ----------------------------------------------------------------------- | ------------------ |
+| Unit      | Vitest through `@angular/build:unit-test`, jsdom                        | `npm test`         |
+| Component | Angular Testing Library (`@testing-library/angular/zoneless`), jest-dom | `npm test`         |
+| E2E       | Playwright (Chromium, 1440×900), `@axe-core/playwright`                 | `npm run e2e`      |
+| API       | `node:test` against `createMockApi()` on an ephemeral port              | `npm run test:api` |
 
 - `src/test-setup.ts` registers the jest-dom matchers; `angular.json` points the test target's `setupFiles` at it.
 - `playwright.config.ts` starts `npm start` as its web server, reuses a running one locally, retries once in CI and keeps traces and screenshots on failure.
+- `mock-api/app.test.mjs` pins the API contract the app relies on: auth, pagination headers, counters, uniqueness, validation, roles and fault injection.
 - `e2e/smoke.spec.ts` checks that the shell renders and that axe reports no serious or critical violations.
 
 ## Decisions and rationale

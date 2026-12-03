@@ -29,6 +29,32 @@ Only real problems hit on this project. Each entry: **Mistake**, **Fix**, **Why*
 - **Fix:** classify only `core`, `shared` and `features/*`; leave the composition root unclassified.
 - **Why:** element descriptors describe folders; a parent-folder element captures all nested files.
 
+### json-server v1 cannot host this API
+
+- **Mistake:** following the assignment's `npx json-server ./seed.json` with the current v1 beta.
+- **Fix:** json-server 0.17.4 used programmatically (see [ADR 0002](decisions/0002-mock-api-and-hosting.md)).
+- **Why:** v1 has no custom routes, middleware, delay or programmatic API, so `GET /policies/check-unique` is impossible.
+
+### `jsonServer.defaults()` serves `public/`
+
+- **Mistake:** using `jsonServer.defaults()` for the usual middleware bundle.
+- **Fix:** register only `bodyParser`, our middleware and the router.
+- **Why:** defaults always adds `express.static('./public')`, which is the Angular assets folder in this repo.
+
+### `@axe-core/playwright` pulls a second `playwright-core`
+
+- **Mistake:** installing it next to `@playwright/test` without a pin.
+- **Fix:** `overrides.playwright-core` in `package.json` matches the `@playwright/test` version.
+- **Why:** two copies make `new AxeBuilder({ page })` fail type-checking, and the newer copy was younger than 7 days.
+
+## Design assets
+
+### The account logo in the mockup is a watermarked stock image
+
+- **Mistake:** extracting the embedded PNG from the SVG mockup and shipping it.
+- **Fix:** accounts have `logoUrl: null` and the UI shows initials.
+- **Why:** the image is a Shutterstock preview with the watermark hidden by the circular crop; it is not licensed for use.
+
 ## Angular
 
 ### The generated agent guidance prefers Signal Forms

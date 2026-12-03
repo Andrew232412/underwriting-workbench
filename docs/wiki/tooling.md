@@ -26,28 +26,33 @@ Node 24, npm 11, Angular CLI 22.3 with the esbuild application builder. Every PR
 
 ### npm scripts
 
-| Script                    | Purpose                                                   |
-| ------------------------- | --------------------------------------------------------- |
-| `start`                   | `ng serve` on :4200                                       |
-| `build`                   | production build to `dist/underwriting-workbench/browser` |
-| `test` / `test:watch`     | Vitest through the Angular unit-test builder              |
-| `e2e`                     | Playwright (starts the dev server itself)                 |
-| `lint`                    | ESLint over `src/`, `e2e/`, `scripts/` and configs        |
-| `format` / `format:check` | Prettier                                                  |
-| `docs:check`              | wiki consistency (see below)                              |
+| Script                    | Purpose                                                     |
+| ------------------------- | ----------------------------------------------------------- |
+| `start`                   | `ng serve` on :4200, proxying `/api` to :3001               |
+| `start:api`               | mock API on :3001 (see [Mock API](mock-api.md))             |
+| `start:all`               | API and app together (`concurrently`)                       |
+| `build`                   | production build to `dist/underwriting-workbench/browser`   |
+| `test` / `test:watch`     | Vitest through the Angular unit-test builder                |
+| `test:api`                | mock API contract tests (`node --test`)                     |
+| `e2e`                     | Playwright (starts the dev server itself)                   |
+| `lint`                    | ESLint over `src/`, `e2e/`, `scripts/`, `mock-api/`, `api/` |
+| `typecheck`               | `tsc` for the non-Angular code: scripts, mock API, e2e      |
+| `seed`                    | regenerate `mock-api/data/seed.json` (deterministic)        |
+| `format` / `format:check` | Prettier                                                    |
+| `docs:check`              | wiki consistency (see below)                                |
 
 ### CI (`.github/workflows/ci.yml`)
 
 Two parallel jobs on every pull request and on pushes to `main`:
 
-1. **quality**: `npm ci` → `format:check` → `lint` → `test` → `build` → `docs:check`.
+1. **quality**: `npm ci` → `format:check` → `lint` → `typecheck` → `test` → `test:api` → `build` → `docs:check`.
 2. **e2e**: `npm ci` → Playwright Chromium (cached by Playwright version) → `npm run e2e`; the HTML report is uploaded when it fails.
 
 Third-party actions are pinned to commit SHAs, with the release tag in a comment.
 
 ### Deployment
 
-Vercel's Git integration builds every push: `main` goes to production, PRs get preview URLs. `vercel.json` sets the build output, a SPA fallback to `index.html` for client routes (paths under `/api/` are excluded) and basic security headers.
+Vercel's Git integration builds every push: `main` goes to production, PRs get preview URLs. `vercel.json` sets the build output, a rewrite of `/api/*` to the mock API function (`api/index.mjs`), a SPA fallback to `index.html` for every other path, and basic security headers.
 
 ### AI tooling
 
@@ -60,6 +65,7 @@ Vercel's Git integration builds every push: `main` goes to production, PRs get p
 ## Decisions and rationale
 
 - **Exact versions and a 7-day minimum release age** limit supply-chain risk and keep installs reproducible. This is why Angular is on 22.3.0 rather than the newest patch.
+- **`overrides` pins `playwright-core`** to the version `@playwright/test` uses. `@axe-core/playwright` otherwise pulls a newer copy, which duplicates the package, breaks the `Page` types and violates the 7-day rule.
 - **npm install scripts are denied** (`package.json#allowScripts`) for packages that work without them (esbuild ships prebuilt binaries).
 - **Scripts are TypeScript (`.mts`) run directly by Node 24** (type stripping), so they are type-checked and linted like the app without a build step.
 - **The freshness check is deterministic, not an LLM**: it runs in CI without secrets and gives the same answer every time. The LLM part (`/update-wiki`) only drafts edits.

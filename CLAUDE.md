@@ -12,13 +12,17 @@ Angular test assignment: an insurance underwriting workbench with two screens (D
 
 Stack: Angular 22.3 (standalone, zoneless, OnPush by default), NgRx SignalStore, RxJS 7, Angular CDK + Angular Aria, SCSS, Vitest + Angular Testing Library, Playwright + axe. Node 24, TypeScript 6.0.
 
-| Command                           | What it does                      |
-| --------------------------------- | --------------------------------- |
-| `npm start`                       | dev server on :4200               |
-| `npm test` / `npm run test:watch` | unit tests (Vitest)               |
-| `npm run e2e`                     | Playwright tests (starts the app) |
-| `npm run lint` / `npm run format` | ESLint / Prettier                 |
-| `npm run docs:check`              | wiki consistency check            |
+| Command                           | What it does                          |
+| --------------------------------- | ------------------------------------- |
+| `npm run start:all`               | mock API (:3001) + dev server (:4200) |
+| `npm start` / `npm run start:api` | dev server only / mock API only       |
+| `npm test` / `npm run test:watch` | unit tests (Vitest)                   |
+| `npm run test:api`                | mock API contract tests               |
+| `npm run e2e`                     | Playwright tests (starts the app)     |
+| `npm run lint` / `npm run format` | ESLint / Prettier                     |
+| `npm run typecheck`               | tsc for scripts, mock API, e2e        |
+| `npm run seed`                    | regenerate the mock data              |
+| `npm run docs:check`              | wiki consistency check                |
 
 ## Workflow
 
@@ -80,7 +84,8 @@ this.api.list().subscribe((rows) => (this.rows = rows));
 - API services map DTOs to domain models. Components never see DTOs.
 - "Last request wins": `switchMap` inside `rxMethod`. Reference data is cached with `shareReplay` + TTL and invalidated after mutations.
 - Errors: an interceptor maps `HttpErrorResponse` to an `AppError` and shows a toast. Requests that show their error inline (form submit, async validators) set the `SKIP_ERROR_TOAST` HttpContext token.
-- No hardcoded data arrays in components. All data comes from the mock API.
+- No hardcoded data arrays in components. All data comes from the mock API (`docs/wiki/mock-api.md`).
+- The mock API is part of the contract: if the app needs a new field or endpoint, change `mock-api/` (and `npm run seed`), its contract tests and the wiki page in the same PR.
 
 ## UI, styling, accessibility
 
