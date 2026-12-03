@@ -168,6 +168,8 @@ export class PolicyFormDialog {
         }),
         exhaustMap(() => {
           this.saving.set(true);
+          // Escape and backdrop clicks wait for the save; Cancel and × are disabled meanwhile.
+          this.dialogRef.disableClose = true;
           this.serverError.set(null);
           return this.store.savePolicy(this.draft(), this.data.policy).pipe(
             tap((saved) => {
@@ -182,6 +184,7 @@ export class PolicyFormDialog {
             }),
             finalize(() => {
               this.saving.set(false);
+              this.dialogRef.disableClose = false;
             }),
           );
         }),

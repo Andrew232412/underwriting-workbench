@@ -9,7 +9,7 @@ import { DatePipe } from '@angular/common';
 import { Component, type ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { Subject, debounceTime, map } from 'rxjs';
 import { Paginator } from '../../../../shared/ui/paginator/paginator';
 import { CompactCurrencyPipe } from '../../../../shared/ui/pipes';
 import { StateMessage } from '../../../../shared/ui/state-message/state-message';
@@ -148,10 +148,11 @@ export class AccountsTable {
       .pipe(
         map((term) => term.trim()),
         debounceTime(SEARCH_DEBOUNCE_MS),
-        distinctUntilChanged(),
         takeUntilDestroyed(),
       )
       .subscribe((q) => {
+        // Compared with the URL state, not the previous term: Back or "Clear filters" can change q
+        // without passing through here, and typing the same term again must still search.
         if (q !== this.query().q) this.queryChange.emit({ patch: { q }, replaceUrl: true });
       });
   }

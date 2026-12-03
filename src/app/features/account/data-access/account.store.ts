@@ -260,8 +260,10 @@ export const AccountStore = signalStore(
       },
       /**
        * Optimistic create or update. The row changes immediately; on failure it is restored and the
-       * AppError is rethrown so the form can stay open and show what went wrong. Returns a cold
-       * Observable: nothing happens until the caller subscribes (the form does it via exhaustMap).
+       * AppError is rethrown so the form can stay open and show what went wrong. If the caller
+       * unsubscribes before the save settles (the request is aborted), the row is restored too, so
+       * no unconfirmed row is left behind. Returns a cold Observable: nothing happens until the
+       * caller subscribes (the form does it via exhaustMap).
        */
       savePolicy(draft: PolicyDraft, existing: Policy | null): Observable<Policy> {
         return defer(() => {
@@ -280,21 +282,28 @@ export const AccountStore = signalStore(
             patchState(store, addEntity({ ...draft, id: rowId, accountId }, policyConfig));
           }
 
+          const rollBack = () => {
+            patchState(
+              store,
+              existing ? setEntity(existing, policyConfig) : removeEntity(rowId, policyConfig),
+            );
+          };
+          let settled = false;
           const request = existing
             ? api.updatePolicy(existing.id, draft)
             : api.createPolicy(accountId, draft);
           return request.pipe(
             tap((saved) => {
+              settled = true;
               patchState(store, removeEntity(rowId, policyConfig), setEntity(saved, policyConfig));
             }),
             catchError((error: unknown) => {
-              patchState(
-                store,
-                existing ? setEntity(existing, policyConfig) : removeEntity(rowId, policyConfig),
-              );
+              settled = true;
+              rollBack();
               return throwError(() => toAppError(error));
             }),
             finalize(() => {
+              if (!settled) rollBack();
               markSaving(false);
             }),
           );

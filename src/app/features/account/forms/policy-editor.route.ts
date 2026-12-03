@@ -45,6 +45,11 @@ export class PolicyEditorRoute {
       }
       const status = this.store.policiesStatus().status;
       if (status === 'loading') return;
+      if (status === 'error') {
+        // The policies section already shows the failure with "Try again".
+        untracked(() => this.backToAccount());
+        return;
+      }
       const policy = this.store.policyEntityMap()[Number(id)];
       untracked(() => {
         if (policy) {

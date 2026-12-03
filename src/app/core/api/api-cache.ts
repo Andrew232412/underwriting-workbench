@@ -23,9 +23,10 @@ export class ApiCache {
     const hit = this.entries.get(key);
     if (hit && hit.expiresAt > now) return hit.value$ as Observable<T>;
 
-    const value$ = request().pipe(
+    const value$: Observable<T> = request().pipe(
       catchError((error: unknown) => {
-        this.entries.delete(key);
+        // Only this entry: a newer one may have replaced it after the TTL ran out.
+        if (this.entries.get(key)?.value$ === value$) this.entries.delete(key);
         return throwError(() => error);
       }),
       // refCount: false keeps the cached value after the HTTP request completes and its

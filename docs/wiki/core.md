@@ -39,7 +39,7 @@ flowchart LR
 
 ### Caching and loadable values (`core/api`)
 
-- `ApiCache.get(key, request, ttl)`: concurrent and repeated callers within the TTL share one request (`shareReplay({ bufferSize: 1, refCount: false })`). Failures are removed from the cache, so the next call retries. `invalidate(prefix)` drops stale keys after mutations. Used for reference data: work-queue counts (shared by the header and the dashboard tabs), portfolio goals, news.
+- `ApiCache.get(key, request, ttl)`: concurrent and repeated callers within the TTL share one request (`shareReplay({ bufferSize: 1, refCount: false })`). Failures are removed from the cache (only that entry, never a newer one for the same key), so the next call retries. `invalidate(prefix)` drops stale keys after mutations. Used for reference data: work-queue counts (shared by the header and the dashboard tabs), portfolio goals, news.
 - `toLoadable(request$)` turns a request into `loading → success | error` values that never error, so read-only widgets render all three states from one signal.
 
 ### Notifications and unexpected errors (`core/notifications`, `core/errors`)
@@ -52,7 +52,7 @@ flowchart LR
 
 `DemoSettings.simulateApiErrors` (avatar menu → "Simulate API errors") makes `mockFaultInterceptor` send `X-Mock-Fail: writes`, so every save fails and optimistic updates roll back. Reads keep working.
 
-Avatar menu → "Reset demo data" calls `POST /api/__reset` and reloads the page, so every cached response and store starts from the seed. On the shared Vercel demo this undoes earlier visitors' edits (on the function instance that answers).
+Avatar menu → "Reset demo data" (`DemoSettings.resetData()`) calls `POST /api/__reset` and reloads the page, so every cached response and store starts from the seed. On the shared Vercel demo this undoes earlier visitors' edits (on the function instance that answers).
 
 ### Shell (`core/layout`, `core/pages`)
 

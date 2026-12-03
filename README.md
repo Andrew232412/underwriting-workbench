@@ -111,7 +111,7 @@ Paths are relative to `src/app/`.
 | E   | CDK used selectively, no admin theme                                         | CDK Menu, Dialog, Overlay; Angular Aria tabs ([ADR 0003](docs/wiki/decisions/0003-ui-primitives.md))                                                                                                                       |
 | E   | Tables: trackBy, sticky headers, active rows, focus management               | `@for … track id`; sticky `th` where a table scrolls vertically (work queue); hover and `:focus-within` row highlight; `aria-sort`; focus moves to `<main>` on page change and back to the trigger after menus and dialogs |
 | F   | Simple SVG charts from API data, client-side aggregation                     | `shared/charts/` (sparkline, meter bar), bullet gauges; totals, rate change, weighted loss ratio and exposure split computed in `policy-math.ts`                                                                           |
-| G   | 6–10 unit tests, 1 e2e happy path                                            | 106 unit and component tests, 8 API contract tests, 30 e2e tests ([Testing](#testing))                                                                                                                                     |
+| G   | 6–10 unit tests, 1 e2e happy path                                            | 107 unit and component tests, 8 API contract tests, 30 e2e tests ([Testing](#testing))                                                                                                                                     |
 | H   | Scripts `start`, `start:api`, `build`, `lint`, `test`, `e2e`                 | all in `package.json`, plus the ones in the table above                                                                                                                                                                    |
 | H   | CI runs lint, test, build on PR                                              | `.github/workflows/ci.yml` ([CI and delivery](#ci-and-delivery))                                                                                                                                                           |
 
@@ -213,7 +213,7 @@ Two mock roles, `underwriter` and `viewer`, map to permissions (`account:read`, 
 
 | Layer | Count               | What it covers                                                                                                                                                                                                                                            |
 | ----- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit  | 106 tests, 24 files | HTTP pipeline (token, retry, one toast), `AppError` mapping, toasts, cache, guard, URL ↔ query parsing, request cancellation, store rollbacks, resolver outcomes, policy math, validators (fake timers for the debounce), form behaviour, tabs, paginator |
+| Unit  | 107 tests, 24 files | HTTP pipeline (token, retry, one toast), `AppError` mapping, toasts, cache, guard, URL ↔ query parsing, request cancellation, store rollbacks, resolver outcomes, policy math, validators (fake timers for the debounce), form behaviour, tabs, paginator |
 | API   | 8                   | the mock API contract the app relies on: auth, roles, pagination headers, uniqueness, validation, fault injection                                                                                                                                         |
 | E2E   | 30 (+9 at 768 px)   | happy paths on both screens, URL state across reload, optimistic rollback under simulated errors, viewer restrictions, add-policy flow, scroll and focus after navigation, axe sweep, keyboard-only paths                                                 |
 
@@ -242,6 +242,7 @@ Issues found in the mockups while building them, and what the app does instead:
 10. **Five identical "Admin" nav items.** The app shows named sections, and the overflow arrows from the mockup appear only when the pills don't fit.
 11. **Loss-ratio colour thresholds** are not defined. Inferred as green below 35 %, amber below 65 % and red above that, in one tested function.
 12. **Six colour pairs fail WCAG AA contrast**, for example white on `#3B82F6` buttons (3.7:1). They were adjusted to the nearest passing shade.
+13. **"You have 12 open tasks"** in the header equals the _Assigned to me_ badge, which counts every assigned item, completed ones included. Kept as in the mockup; a real API would count open items only.
 
 ## AI tools and where they were used
 

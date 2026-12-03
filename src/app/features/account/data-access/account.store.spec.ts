@@ -144,6 +144,17 @@ describe('AccountStore.savePolicy', () => {
     await saved.catch(() => undefined);
     expect(store.policyEntityMap()[5001]?.renewalPremium).toBe(625_000);
   });
+
+  it('removes the optimistic row when the save is cancelled before it settles', () => {
+    const subscription = store.savePolicy(draft, null).subscribe();
+    const request = backend.expectOne({ method: 'POST', url: '/api/policies' });
+
+    subscription.unsubscribe();
+
+    expect(request.cancelled).toBe(true);
+    expect(store.policyEntities().map((p) => p.id)).toEqual([5001]);
+    expect(store.savingPolicyIds()).toEqual([]);
+  });
 });
 
 describe('groupBy', () => {

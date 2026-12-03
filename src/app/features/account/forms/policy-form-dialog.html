@@ -1,7 +1,13 @@
 <form class="policy-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <header class="policy-form__header">
     <h2 id="policy-form-title" class="policy-form__title">{{ title }}</h2>
-    <button type="button" class="btn btn--icon" aria-label="Close" (click)="cancel()">
+    <button
+      type="button"
+      class="btn btn--icon"
+      aria-label="Close"
+      [disabled]="saving()"
+      (click)="cancel()"
+    >
       <app-icon name="x" [size]="20" />
     </button>
   </header>
@@ -137,7 +143,9 @@
   </fieldset>
 
   <footer class="policy-form__actions">
-    <button type="button" class="btn btn--ghost" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn btn--ghost" [disabled]="saving()" (click)="cancel()">
+      Cancel
+    </button>
     <button type="submit" class="btn btn--primary" [disabled]="saving() || checkingNumber()">
       @if (saving()) {
         <span class="spinner" aria-hidden="true"></span>
