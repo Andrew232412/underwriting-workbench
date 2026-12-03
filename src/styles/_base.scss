@@ -140,4 +140,11 @@ table {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+
+  // The router's view transitions run on pseudo-elements of <html>, which `*` does not match.
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

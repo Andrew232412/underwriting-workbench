@@ -71,11 +71,12 @@
                 <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
-            <tbody>
-              @for (group of groups(); track group.key) {
+            <!-- One <tbody> per group, so the group label heads its rows (scope="rowgroup"). -->
+            @for (group of groups(); track group.key) {
+              <tbody>
                 @if (group.key) {
                   <tr class="group-row">
-                    <th scope="colgroup" colspan="12">
+                    <th scope="rowgroup" colspan="12">
                       {{ group.key }} <span class="muted">· {{ group.items.length }}</span>
                     </th>
                   </tr>
@@ -142,8 +143,8 @@
                     </td>
                   </tr>
                 }
-              }
-            </tbody>
+              </tbody>
+            }
             <tfoot>
               @let t = totals();
               <tr>

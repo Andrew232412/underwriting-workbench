@@ -2,7 +2,7 @@
   <div class="toolbar">
     <h2 id="accounts-title" class="card__title toolbar__title">My accounts</h2>
 
-    <div class="toolbar__search" role="search">
+    <div class="toolbar__search">
       <label class="visually-hidden" for="accounts-search">Search accounts</label>
       <input
         id="accounts-search"
@@ -90,8 +90,8 @@
             <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
-        <tbody>
-          @if (showSkeleton()) {
+        @if (showSkeleton()) {
+          <tbody>
             @for (row of skeletonRows; track row) {
               <tr aria-hidden="true">
                 <td [attr.colspan]="columns.length + 1">
@@ -99,11 +99,14 @@
                 </td>
               </tr>
             }
-          }
-          @for (group of groups(); track group.key) {
+          </tbody>
+        }
+        <!-- One <tbody> per group, so the group label heads its rows (scope="rowgroup"). -->
+        @for (group of groups(); track group.key) {
+          <tbody>
             @if (group.key) {
               <tr class="group-row">
-                <th scope="colgroup" [attr.colspan]="columns.length + 1">
+                <th scope="rowgroup" [attr.colspan]="columns.length + 1">
                   {{ group.key }} <span class="muted">· {{ group.rows.length }}</span>
                 </th>
               </tr>
@@ -156,8 +159,8 @@
                 </td>
               </tr>
             }
-          }
-        </tbody>
+          </tbody>
+        }
       </table>
     </div>
 

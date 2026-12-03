@@ -54,13 +54,13 @@ With the Maritime data the sums and the exposure split match the mockup exactly 
 ### Sections
 
 - **Header**: breadcrumbs (`aria-current="page"`), initials avatar (the mockup logo is a watermarked stock image), facts in a `<dl>`, "Needs Attention" actions linking to the relevant section anchors.
-- **Performance metrics**: winnability level, loss ratio vs target, premium growth vs target, exposure bars (`MeterBar`).
-- **Policy cards**: one per policy, horizontally scrollable, line icon and colour from `ui/line-style.ts`.
+- **Performance metrics**: winnability level, loss ratio vs target, premium growth vs target, exposure bars (`MeterBar`). Each card is a size container, so its large figures scale with the card width; exposure rows share columns through `subgrid`.
+- **Policy cards**: one per policy, horizontally scrollable (the list is focusable so keyboard users can scroll it), line icon and colour from `ui/line-style.ts`. The section's accessible name is "Policies summary" (hidden suffix) so it differs from the table's "Policies".
 - **Status and compliance**: a stepper with `aria-current="step"`, completed steps announced as text; checklist with complete/pending text.
 - **Decision support**: vertical Angular Aria tabs. Winnability shows the score, an SVG `Sparkline` of the history, position bars, ranked factors scaled to the largest impact, and AI recommendations. "Apply" is optimistic (`mergeMap`) and rolls back with an explanatory toast; viewers don't see it. Other analyses show an "outside this release" state.
-- **Communication** (`@defer (on viewport)`): search, status filter, grouping; message bodies arrive with HTML entities from a legacy import and are decoded to plain text (`decodeHtmlEntities`, DOMParser, rendered as text).
+- **Communication** (`@defer (on viewport)`): search, status filter, grouping (subjects are `h3`, or `h4` under an `h3` group title); message bodies arrive with HTML entities from a legacy import and are decoded to plain text (`decodeHtmlEntities`, DOMParser, rendered as text).
 - **Editing**: "+ New policy" and the row menu's "Edit policy" open the routed policy dialog; optimistic rows show "Saving…". Each message has a Reply button for underwriters. See [Forms](forms.md).
-- **Policies table** (`@defer (on viewport)`): line with icon and number, dates, status, premiums, rate change (red above 5 %), loss-ratio badges, grouping, TOTAL row.
+- **Policies table** (`@defer (on viewport)`): line with icon and number, dates, status, premiums, rate change (red above 5 %), loss-ratio badges, grouping (one `<tbody>` per group, `th scope="rowgroup"`), TOTAL row.
 
 ## Code map
 

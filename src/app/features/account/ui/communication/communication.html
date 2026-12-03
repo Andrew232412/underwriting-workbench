@@ -60,14 +60,24 @@
           @for (message of group.items; track message.id) {
             <li class="message" [class.message--new]="message.status === 'new'">
               <article [attr.aria-labelledby]="'message-' + message.id">
-                <h4 class="message__subject" [id]="'message-' + message.id">
+                <ng-template #subject>
                   @if (message.status === 'new') {
                     <span class="badge badge--info message__badge">NEW</span>
                   } @else if (message.status === 'responded') {
                     <span class="badge message__badge message__badge--responded">Responded</span>
                   }
                   {{ message.subject }}
-                </h4>
+                </ng-template>
+                <!-- One level below the nearest heading: the group title when grouped, else the section. -->
+                @if (group.key) {
+                  <h4 class="message__subject" [id]="'message-' + message.id">
+                    <ng-container [ngTemplateOutlet]="subject" />
+                  </h4>
+                } @else {
+                  <h3 class="message__subject" [id]="'message-' + message.id">
+                    <ng-container [ngTemplateOutlet]="subject" />
+                  </h3>
+                }
                 <p class="message__meta">
                   {{ message.from }} //
                   <time [attr.datetime]="message.sentAt">{{ message.sentAt | date: 'MMM d' }}</time>

@@ -48,7 +48,7 @@ import { lineStyle } from './line-style';
                     @if (policy.effectiveDate) {
                       {{ policy.effectiveDate | date }}
                     } @else {
-                      <span aria-label="not set">—</span>
+                      <span aria-hidden="true">—</span><span class="visually-hidden">not set</span>
                     }
                   </p>
                 </li>
@@ -66,6 +66,7 @@ import { lineStyle } from './line-style';
     }
 
     .strip__list {
+      position: relative; // clip absolutely positioned content, see .table-scroll
       display: flex;
       gap: var(--space-4);
       margin: 0;

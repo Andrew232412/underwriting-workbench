@@ -1,5 +1,5 @@
 import { CdkMenu, CdkMenuGroup, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, input, output, signal } from '@angular/core';
 import { Icon } from '../../../../shared/ui/icon/icon';
 import { ReplyForm } from '../../forms/reply-form';
@@ -29,6 +29,7 @@ const GROUP_OPTIONS: readonly { value: MessageFilter['group']; label: string }[]
     CdkMenuTrigger,
     DatePipe,
     Icon,
+    NgTemplateOutlet,
     ReplyForm,
     StateMessage,
   ],

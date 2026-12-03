@@ -12,7 +12,9 @@
 </section>
 
 <section aria-labelledby="policy-cards-title">
-  <h2 id="policy-cards-title" class="section-title">Policies</h2>
+  <h2 id="policy-cards-title" class="section-title">
+    Policies<span class="visually-hidden"> summary</span>
+  </h2>
   <app-policy-cards
     [policies]="store.policyEntities()"
     [status]="store.policiesStatus().status"
