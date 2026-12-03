@@ -40,14 +40,14 @@ sequenceDiagram
   S->>A: POST /policies
   alt success
     S-->>S: swap in saved row
-    F-->>R: close → navigate to /accounts/103
+    F-->>R: close → back to /accounts/103
   else failure
     S-->>S: remove row
     F-->>U: alert + field errors, input kept
   end
 ```
 
-- **Route**: `policies/new` and `policies/:policyId/edit` are children of `/accounts/:accountId`, guarded by `requirePermission('policy:write')`. `PolicyEditorRoute` renders nothing; it opens the CDK dialog with its own injector, so the form uses the page's `AccountStore`. A deep-linked edit waits until the policies have loaded; an unknown id toasts and returns. Closing (Cancel, ×, Escape, success) navigates relative to the **parent** route. Navigating away (Back) closes the dialog without navigating again.
+- **Route**: `policies/new` and `policies/:policyId/edit` are children of `/accounts/:accountId`, guarded by `requirePermission('policy:write')`. `PolicyEditorRoute` renders nothing; it opens the CDK dialog with its own injector, so the form uses the page's `AccountStore`. A deep-linked edit waits until the policies have loaded; an unknown id toasts and returns. Closing (Cancel, ×, Escape, success) goes **back in history** when the dialog was opened from its account page, so Back afterwards doesn't reopen it; a deep-linked dialog has no such entry and replaces its URL with the parent route's. Navigating away (Back) closes the dialog without navigating again. The page behind keeps its scroll position while the dialog is open and after it closes (see [core](core.md)).
 - **Validation**:
 
 | Rule                                                     | Where                                            | Message                                          |
@@ -65,6 +65,7 @@ sequenceDiagram
 - **Error display**: after blur or a submit attempt, except "already in use", which appears as soon as the check answers. Inputs get `aria-invalid` and `aria-describedby` (hint + error). An invalid submit focuses the first invalid field after render.
 - **Submit**: `exhaustMap`, so clicks during a save are ignored; the button shows "Saving…". On failure an alert ("… Your changes were not saved.") is shown and focused, and field errors land on their fields.
 - **Focus**: the dialog opens on the policy number field and returns focus to the control that opened it (the shell keeps focus for parent/child route changes).
+- **Layout**: fields in a grid row keep their own height (`.field { align-content: start }`), so a hint under one control doesn't stretch its neighbour. Selects hide the native arrow and draw the sprite chevron with the same inner padding as text (`.field__select`).
 
 ### Reply
 

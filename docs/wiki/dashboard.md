@@ -59,7 +59,7 @@ Defaults are left out of the URL; invalid values (hand-edited links) fall back t
 - **Portfolio goals**: bullet gauges (zones, a target marker on top, a pointer at the actual value) and progress bars. Each is one `role="img"` with a full sentence as its label.
 - **Quick actions**: write actions are hidden for viewers. Targets are sections outside this release.
 - **Market intelligence**: the impact dot is backed by hidden text ("High impact: …").
-- **My accounts**: Filter, Sort and Group are CDK menus with radio items; sortable headers cycle asc → desc → none and expose `aria-sort`. While reloading, the current rows stay visible but dimmed (`aria-busy`); the first load shows skeleton rows. Groups are separate `<tbody>` elements headed by `th scope="rowgroup"`. The table search is a plain labelled field, not a `search` landmark: the header search is the page's only one.
+- **My accounts**: Filter, Sort and Group are CDK menus with radio items; sortable headers cycle asc → desc → none and expose `aria-sort`. While reloading, the current rows stay visible but dimmed (`aria-busy`); the first load shows skeleton rows. Groups are separate `<tbody>` elements headed by `th scope="rowgroup"`. The table search is a plain labelled field, not a `search` landmark: the header search is the page's only one; it lands on `#my-accounts` with the results in view and focus on the section. Sorting, filtering and paging keep the scroll position; paging scrolls the card back into view when its top has scrolled off, since the paginator sits under the table.
 
 ## Code map
 

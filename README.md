@@ -36,7 +36,7 @@ Things to try:
 - **Roles:** open the avatar menu (top right) and switch between _Underwriter_ and _Viewer (read-only)_. Viewers lose every write action, and `/accounts/103/policies/new` sends them to the 403 page.
 - **Failures:** avatar menu → _Simulate API errors_. Every save then fails with a 500, so you can watch the optimistic updates roll back (Apply a recommendation, add a policy, reply to a message, mark a work item as completed).
 - **URL state:** filter, sort, group or page the _My accounts_ table, then reload or use Back.
-- **Reset data:** restart the mock API, or `curl -X POST localhost:3001/api/__reset`. On Vercel the data lives in the serverless function's memory, so edits disappear when the instance is recycled.
+- **Reset data:** avatar menu → _Reset demo data_ (or `curl -X POST localhost:3001/api/__reset`). On Vercel the data lives in the serverless function's memory, so edits also disappear when the instance is recycled.
 
 | Script                                  | What it does                                            |
 | --------------------------------------- | ------------------------------------------------------- |
@@ -111,7 +111,7 @@ Paths are relative to `src/app/`.
 | E   | CDK used selectively, no admin theme                                         | CDK Menu, Dialog, Overlay; Angular Aria tabs ([ADR 0003](docs/wiki/decisions/0003-ui-primitives.md))                                                                                                                       |
 | E   | Tables: trackBy, sticky headers, active rows, focus management               | `@for … track id`; sticky `th` where a table scrolls vertically (work queue); hover and `:focus-within` row highlight; `aria-sort`; focus moves to `<main>` on page change and back to the trigger after menus and dialogs |
 | F   | Simple SVG charts from API data, client-side aggregation                     | `shared/charts/` (sparkline, meter bar), bullet gauges; totals, rate change, weighted loss ratio and exposure split computed in `policy-math.ts`                                                                           |
-| G   | 6–10 unit tests, 1 e2e happy path                                            | 105 unit and component tests, 8 API contract tests, 27 e2e tests ([Testing](#testing))                                                                                                                                     |
+| G   | 6–10 unit tests, 1 e2e happy path                                            | 106 unit and component tests, 8 API contract tests, 30 e2e tests ([Testing](#testing))                                                                                                                                     |
 | H   | Scripts `start`, `start:api`, `build`, `lint`, `test`, `e2e`                 | all in `package.json`, plus the ones in the table above                                                                                                                                                                    |
 | H   | CI runs lint, test, build on PR                                              | `.github/workflows/ci.yml` ([CI and delivery](#ci-and-delivery))                                                                                                                                                           |
 
@@ -213,9 +213,9 @@ Two mock roles, `underwriter` and `viewer`, map to permissions (`account:read`, 
 
 | Layer | Count               | What it covers                                                                                                                                                                                                                                            |
 | ----- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit  | 105 tests, 24 files | HTTP pipeline (token, retry, one toast), `AppError` mapping, toasts, cache, guard, URL ↔ query parsing, request cancellation, store rollbacks, resolver outcomes, policy math, validators (fake timers for the debounce), form behaviour, tabs, paginator |
+| Unit  | 106 tests, 24 files | HTTP pipeline (token, retry, one toast), `AppError` mapping, toasts, cache, guard, URL ↔ query parsing, request cancellation, store rollbacks, resolver outcomes, policy math, validators (fake timers for the debounce), form behaviour, tabs, paginator |
 | API   | 8                   | the mock API contract the app relies on: auth, roles, pagination headers, uniqueness, validation, fault injection                                                                                                                                         |
-| E2E   | 27 (+8 at 768 px)   | happy paths on both screens, URL state across reload, optimistic rollback under simulated errors, viewer restrictions, add-policy flow, axe sweep, keyboard-only paths                                                                                    |
+| E2E   | 30 (+9 at 768 px)   | happy paths on both screens, URL state across reload, optimistic rollback under simulated errors, viewer restrictions, add-policy flow, scroll and focus after navigation, axe sweep, keyboard-only paths                                                 |
 
 Component tests use Angular Testing Library's zoneless entry and query by role and label, so they also exercise accessible names. There are no snapshot tests. Tests that change data reset the mock API first, and Playwright runs on one worker so a reset can't land in the middle of another test. More: [testing](docs/wiki/testing.md).
 

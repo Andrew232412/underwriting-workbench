@@ -69,7 +69,25 @@ Only real problems hit on this project. Each entry: **Mistake**, **Fix**, **Why*
 - **Fix:** read the incomplete list during audits; the `<span aria-label="not set">` became decorative text plus visually hidden text.
 - **Why:** axe flags as incomplete what it cannot decide automatically. The rest of that list here is expected: glyph-only buttons (⋮, ×, →), nav pills scrolled out of view, `th-has-data-cells` on `rowgroup` headers, and `aria-hidden-focus` on the CDK focus-trap anchors.
 
+### scrollIntoView() on a nav pill scrolled the whole page
+
+- **Mistake:** `MainNav` revealed the active pill with `scrollIntoView({ block: 'nearest' })` after every navigation.
+- **Fix:** scroll the pill list itself (`list.scrollLeft`), never the window.
+- **Why:** `scrollIntoView` scrolls every scrollable ancestor, the window included. After a sort or a page change far down the dashboard, the window jumped up to the nav. The router's own scroll-to-top hid this until query-only navigations stopped scrolling.
+
+### The CDK dialog makes window.scrollY read 0
+
+- **Mistake:** asserting `window.scrollY` while the policy dialog is open.
+- **Fix:** compare an element's `getBoundingClientRect().top` instead, and query it by id: the dialog hides the page from the accessibility tree, so role queries can't reach it.
+- **Why:** the CDK's block scroll strategy fixes `<html>` at `top: -scrollY` while a dialog is open. The page stays visually in place and the position comes back on close.
+
 ## Angular
+
+### The router's 'enabled' scroll restoration scrolls to the top on query-only changes
+
+- **Mistake:** `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`. Every filter, sort, page or tab change and every routed dialog jumped to the top, even typing in the table search.
+- **Fix:** `'disabled'` plus `providePageScrolling()` (`core/layout/page-scroll.ts`), which reads the router's `Scroll` events: restore on Back/Forward, top only for a different page (`isSamePage`), anchors left to the router.
+- **Why:** the router can't tell a filter change from a new page; it scrolls on every forward navigation. Angular 22 also accepts `scroll: 'manual'` per navigation, but each call site would have to remember it.
 
 ### DatePipe reads date-only strings as local dates
 

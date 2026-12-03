@@ -52,15 +52,18 @@ flowchart LR
 
 `DemoSettings.simulateApiErrors` (avatar menu → "Simulate API errors") makes `mockFaultInterceptor` send `X-Mock-Fail: writes`, so every save fails and optimistic updates roll back. Reads keep working.
 
+Avatar menu → "Reset demo data" calls `POST /api/__reset` and reloads the page, so every cached response and store starts from the seed. On the shared Vercel demo this undoes earlier visitors' edits (on the function instance that answers).
+
 ### Shell (`core/layout`, `core/pages`)
 
 - `Shell`: skip link → navigation progress bar → header → main navigation → `<main id="main" tabindex="-1">` → toasts.
-- After a page change, focus moves to `<main>`. Query-only navigations (filters, sorting, pagination) keep focus where it is, otherwise typing in a filter box would lose focus on every keystroke. So do moves between a page and its child routes (`isSamePage`), so a routed dialog can return focus to the control that opened it.
-- `Header`: greeting from `HeaderData` (`/api/profile` + `/api/work-queue/counts`; falls back to "Welcome!"), global search ("Search all accounts", the page's only `search` landmark) that routes to `/dashboard?q=`, avatar menu (CDK Menu) with the role radio group and the demo checkbox.
-- `MainNav`: pill links with `aria-current="page"`. When the pills overflow, the list scrolls and the arrow buttons from the mockup appear; the active pill is scrolled into view.
+- After a page change, focus moves to `<main>`. Query-only navigations (filters, sorting, pagination) keep focus where it is, otherwise typing in a filter box would lose focus on every keystroke. So do moves between a page and its child routes (`isSamePage` in `same-page.ts`), so a routed dialog can return focus to the control that opened it. In-page links (`#policies-table`, the header search's `#my-accounts`) move focus to their target section, so Tab continues from there.
+- Scrolling follows the same rule (`providePageScrolling()` in `page-scroll.ts`, with the router's own restoration set to `'disabled'` and anchor scrolling on): a new page starts at the top, Back and Forward restore the position, and query-only changes and routed dialogs leave the page where it is. The router's `'enabled'` mode can't tell a filter change from a new page and scrolled to the top on both.
+- `Header`: greeting from `HeaderData` (`/api/profile` + `/api/work-queue/counts`; falls back to "Welcome!"), global search ("Search all accounts", the page's only `search` landmark) that routes to `/dashboard?q=…#my-accounts`, so the results are in view, and an avatar menu (CDK Menu) with the role radio group and the demo items.
+- `MainNav`: pill links with `aria-current="page"`. When the pills overflow, the list scrolls and the arrow buttons from the mockup appear; the active pill is scrolled into view inside the list only (`scrollIntoView()` would also scroll the window to the nav on every navigation).
 - `NavigationProgress`: a top bar for navigations slower than 150 ms (lazy chunks, resolvers).
 - `PageTitleStrategy`: `<route title> · Underwriting Workbench`.
-- `system-pages.ts`: 404, 403 and "coming soon" pages for sections outside the assignment.
+- `system-pages.ts`: 404, 403 and "coming soon" pages for sections outside the assignment. A redirect to `/not-found` can pass `info: { missing: 'account' }` (`NotFoundInfo`) to show "Account not found" instead of the generic copy.
 
 ## Code map
 
@@ -72,7 +75,7 @@ flowchart LR
 | `core/notifications/`     | `Toasts`, `ToastOutlet`                                                      |
 | `core/demo/`              | `DemoSettings`, mock fault interceptor                                       |
 | `core/browser/storage.ts` | safe localStorage behind an injection token                                  |
-| `core/layout/`            | `Shell`, `Header`, `MainNav`, progress bar, title strategy                   |
+| `core/layout/`            | `Shell`, `Header`, `MainNav`, progress bar, title strategy, scroll policy    |
 | `core/pages/`             | status pages                                                                 |
 
 ## Decisions and rationale
@@ -90,6 +93,8 @@ flowchart LR
 3. Open `/does-not-exist`: the 404 page, with the tab title "Page not found · Underwriting Workbench".
 4. Tab once from the address bar: "Skip to main content" appears; Enter moves focus to the page.
 5. Narrow the window to ~1000 px: navigation arrows appear and scroll the pills.
+6. Scroll down to My accounts and change the sort or the page: the page stays where it is (paging brings the table top back into view if it had scrolled off). Back restores the previous position.
+7. Avatar menu → "Reset demo data": the page reloads with the seed data.
 
 ## Gotchas
 

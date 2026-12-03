@@ -45,6 +45,8 @@ Manrope, matched against the mockup by rendering candidates (Manrope, Inter, Plu
 
 The icons were cut out of the mockup SVG by bounding box and assembled into `public/icons/sprite.svg` with `currentColor`. The sprite symbols lost the root `fill="none"` of their source files, so `app-icon` sets `fill: none` on its `<svg>`; explicit fills in the icons still win. `<app-icon name="home" />` renders `<svg><use href="/icons/sprite.svg#home"></svg>`: no `innerHTML`, no sanitizer bypass, one cached file. Icons are decorative (`aria-hidden`) unless given a `label`.
 
+UI glyphs the mockups don't contain (chevrons, close, row menu, check, plus, sort arrows) are sprite symbols too, drawn on a 24 px grid in the same 2 px stroke style. Text characters such as `‹ › × ⋮ ●` render with each font's own weight and baseline, so buttons built from them never line up. Typographic arrows inside link text ("Review details →") stay text, as in the mockup.
+
 ### Shared styles and components
 
 - Global classes: `.card` / `.card__title`, `.badge--good|watch|poor|appetite|outline|info`, `.status-dot--success|warning|danger|info|muted`, `.data-table` (sticky header, row hover and focus highlight), `.cell-primary|secondary|link|number`, `.skeleton`.

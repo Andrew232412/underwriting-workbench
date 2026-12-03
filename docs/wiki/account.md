@@ -35,7 +35,7 @@ sequenceDiagram
   end
 ```
 
-- **Resolver** (`account.resolver.ts`): loads only the account (what the header needs) so navigation stays fast. A 404 or a malformed id renders the not-found page while keeping the URL; other errors show a toast and cancel the navigation. `accountTitleResolver` names the tab from the same cached request.
+- **Resolver** (`account.resolver.ts`): loads only the account (what the header needs) so navigation stays fast. A 404 or a malformed id renders "Account not found" (the not-found page with `info: { missing: 'account' }`) while keeping the URL; other errors show a toast and cancel the navigation. `accountTitleResolver` names the tab from the same cached request.
 - **Store** (`account.store.ts`, provided by the page): `connect()` takes the resolved account as a signal. Switching to another account reuses the component, resets the state, and every section's `switchMap` cancels the old account's requests.
 - Policies, messages and recommendations are **entity collections** (`withEntities`), winnability is a `Loadable`. Search, filter and grouping for policies and messages are local UI state in the store; they are not shareable, so they stay out of the URL.
 
@@ -82,7 +82,7 @@ With the Maritime data the sums and the exposure split match the mockup exactly 
 1. Open Maritime Logistics Corp from the dashboard: the tab title is the account name; exposure reads 71.4 / 20 / 8.6.
 2. Scroll down: Communication and the policies table load; TOTAL (4) shows $1,150,000 and 5.4 %.
 3. Avatar menu → Simulate API errors, then Apply on a recommendation: it flips to "Applied", then back, with an alert.
-4. Open `/accounts/999`: the not-found page, URL unchanged.
+4. Open `/accounts/999`: "Account not found", URL unchanged.
 5. Switch to Viewer: no Apply buttons.
 
 ## Gotchas

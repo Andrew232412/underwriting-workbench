@@ -2,6 +2,10 @@
 
 Newest first. Format: `## [YYYY-MM-DD] <add|update|remove> | <branch> — <summary>`, then the pages touched.
 
+## [2026-12-03] update | fix/ux-review — scroll and focus after navigation, routed dialog history, icons, final review fixes
+
+Updated pages: core (scroll policy, anchor focus, header search, nav pill scrolling, reset item, Account not found), dashboard (header search target, paging scroll), forms (dialog close goes back, field layout, select chevron), account (Account not found), ui-foundations (UI glyph icons), testing (navigation spec, same-page spec, duplicate axe checks removed), gotchas (router scroll restoration, scrollIntoView, CDK block scroll)
+
 ## [2026-12-03] update | docs/readme — README, screenshots, work queue and policies table fit at 1440 px
 
 Updated pages: dashboard (queue layout below 1400 px, verify steps), account (policies table headers), ui-foundations (table widths), testing (communication spec row, missed in the previous entry)
