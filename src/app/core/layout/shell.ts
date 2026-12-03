@@ -10,7 +10,9 @@ import { NavigationProgress } from './navigation-progress';
 /**
  * App frame: skip link, header, primary navigation, main content, toasts.
  * After a page change, focus moves to <main> so keyboard and screen-reader users start at the new
- * content. Query-only changes (filters, sorting) keep focus where it is.
+ * content. Query-only changes (filters, sorting) and moves between a page and its child routes
+ * (a routed dialog such as /accounts/103/policies/new) keep focus where it is, so dialogs can
+ * return focus to the control that opened them.
  */
 @Component({
   selector: 'app-shell',
@@ -68,7 +70,10 @@ export class Shell {
         map((e) => e.urlAfterRedirects.split(/[?#]/)[0]),
         startWith(null),
         pairwise(),
-        filter(([previous, current]) => previous !== null && previous !== current),
+        filter(
+          ([previous, current]) =>
+            previous !== null && previous !== undefined && !isSamePage(previous, current ?? ''),
+        ),
         takeUntilDestroyed(),
       )
       .subscribe(() => {
@@ -80,4 +85,11 @@ export class Shell {
     event.preventDefault();
     this.main().nativeElement.focus();
   }
+}
+
+/** Same path, or one path nested in the other (a page and its child routes). */
+export function isSamePage(previous: string, current: string): boolean {
+  return (
+    previous === current || current.startsWith(`${previous}/`) || previous.startsWith(`${current}/`)
+  );
 }
