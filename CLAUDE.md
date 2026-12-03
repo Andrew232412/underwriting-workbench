@@ -83,13 +83,13 @@ this.api.list().subscribe((rows) => (this.rows = rows));
 - The **URL is the source of truth** for list query state (filters, sort, page, active tab). Change it by navigating; the store derives the query from the query params.
 - API services map DTOs to domain models. Components never see DTOs.
 - "Last request wins": `switchMap` inside `rxMethod`. Reference data is cached with `shareReplay` + TTL and invalidated after mutations.
-- Errors: an interceptor maps `HttpErrorResponse` to an `AppError` and shows a toast. Requests that show their error inline (form submit, async validators) set the `SKIP_ERROR_TOAST` HttpContext token.
+- Errors: an interceptor maps `HttpErrorResponse` to an `AppError` and shows a toast. Requests that show their error inline (form submit, async validators) set the `SKIP_ERROR_TOAST` HttpContext token. Permissions: `inject(Session).can('policy:write')`, never role checks. Details: `docs/wiki/core.md`.
 - No hardcoded data arrays in components. All data comes from the mock API (`docs/wiki/mock-api.md`).
 - The mock API is part of the contract: if the app needs a new field or endpoint, change `mock-api/` (and `npm run seed`), its contract tests and the wiki page in the same PR.
 
 ## UI, styling, accessibility
 
-- Components use design tokens (CSS custom properties), never raw hex values.
+- Components use design tokens (CSS custom properties in `src/styles/_tokens.scss`), never raw hex values. Buttons use the global `.btn` classes; icons use `<app-icon name="…">` (sprite in `public/icons/`). Details: `docs/wiki/ui-foundations.md`.
 - Everything must pass axe and WCAG AA: contrast, visible `:focus-visible`, an `aria-label` on every icon-only button, native `<button>` / `<a>` for interactive elements, focus returned after dialogs close.
 - Charts are SVG components in `shared/charts` with `role="img"` and a text `aria-label`.
 

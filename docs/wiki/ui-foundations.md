@@ -1,0 +1,79 @@
+---
+name: UI foundations
+description: Design tokens, font, icons, buttons, menus and the accessibility rules every screen follows
+files:
+  - src/styles/
+  - src/styles.scss
+  - src/index.html
+  - public/icons/sprite.svg
+  - src/app/shared/ui/
+updated: 2026-12-03
+---
+
+# UI foundations
+
+## Overview
+
+The look comes from the SVG mockups and lives in CSS custom properties (`src/styles/_tokens.scss`). Components never use raw colour values. Interactive patterns rely on Angular CDK (menus, overlays) and native elements; there is no component library theme.
+
+## How it works
+
+### Tokens
+
+Colours, type scale, spacing (4 px grid), radii, motion and z-index are custom properties on `:root`. `prefers-reduced-motion` zeroes the duration tokens and disables animations globally.
+
+### Contrast adjustments (WCAG AA)
+
+The mockup palette was checked against WCAG AA (4.5:1 for normal text). These pairs failed and were moved to the nearest passing shade:
+
+| Use                          | Mockup    | Ratio | Token                      | Value     | Ratio |
+| ---------------------------- | --------- | ----- | -------------------------- | --------- | ----- |
+| White text on filled button  | `#3B82F6` | 3.7   | `--color-primary-fill`     | `#2563EB` | 5.2   |
+| Blue links on cards          | `#3B82F6` | 4.3   | `--color-primary-text`     | `#5B95F7` | 5.3   |
+| Red text on cards            | `#B93B3B` | 2.8   | `--color-danger-text`      | `#F87171` | 5.7   |
+| Muted text on raised cards   | `#8A8B98` | 4.2   | `--color-text-subtle`      | `#9A9CAA` | 5.2   |
+| Input placeholder            | `#596275` | 2.3   | `--color-text-placeholder` | `#8792A6` | 4.5   |
+| Text on green badges/buttons | white     | 2.5   | `--color-text-on-light`    | `#121622` | 7.2   |
+
+`#3B82F6` stays for borders, outlines and chart fills, which need only 3:1.
+
+### Font
+
+Manrope, matched against the mockup by rendering candidates (Manrope, Inter, Plus Jakarta Sans) over the mockup text. It is self-hosted through `@fontsource-variable/manrope` (variable weights, unicode-range subsets, so browsers download only Latin), so there are no third-party font requests.
+
+### Icons
+
+The icons were cut out of the mockup SVG by bounding box and assembled into `public/icons/sprite.svg` with `currentColor`. `<app-icon name="home" />` renders `<svg><use href="/icons/sprite.svg#home"></svg>`: no `innerHTML`, no sanitizer bypass, one cached file. Icons are decorative (`aria-hidden`) unless given a `label`.
+
+### Buttons and menus
+
+- `.btn` with `--primary`, `--outline`, `--success`, `--ghost`, `--icon` and `--lg` modifiers on native `<button>` or `<a>` (`src/styles/_buttons.scss`).
+- CDK menus render in the overlay container outside component views, so `.menu*` styles are global (`src/styles/_menu.scss`), together with the CDK overlay structural styles.
+
+### Accessibility rules applied everywhere
+
+- Landmarks: `banner` (header), `navigation "Main"`, `search`, `main`; a skip link to `#main`.
+- Focus: a visible `:focus-visible` ring; focus moves to `<main>` on page change; CDK restores focus after menus close.
+- Names: icon-only buttons have an accessible name. When a button shows text (initials), its name comes from that content plus hidden text, not `aria-label`, so the visible label is part of the name (WCAG 2.5.3).
+- Live regions for toasts exist from app start.
+- e2e runs axe on every page and fails on serious or critical issues.
+
+## Code map
+
+- `src/styles/_tokens.scss`, `_base.scss`, `_buttons.scss`, `_menu.scss`; entry `src/styles.scss`.
+- `src/app/shared/ui/icon/icon.ts`, `src/app/shared/ui/avatar/avatar.ts`.
+
+## Decisions and rationale
+
+See [ADR 0003](decisions/0003-ui-primitives.md): CDK and native elements instead of Angular Material.
+
+## How to verify
+
+1. `npm run e2e`: the axe check passes.
+2. Keyboard only: every control is reachable and visibly focused; the avatar menu opens with Enter and closes with Escape, returning focus to the trigger.
+3. OS "reduce motion" on: no toast or progress animations.
+
+## See also
+
+- [Core layer](core.md)
+- [Gotchas](gotchas.md)

@@ -28,7 +28,19 @@ Three layers. Logic and services get unit tests, interactive components get Test
 - `src/test-setup.ts` registers the jest-dom matchers; `angular.json` points the test target's `setupFiles` at it.
 - `playwright.config.ts` starts `npm start` as its web server, reuses a running one locally, retries once in CI and keeps traces and screenshots on failure.
 - `mock-api/app.test.mjs` pins the API contract the app relies on: auth, pagination headers, counters, uniqueness, validation, roles and fault injection.
-- `e2e/smoke.spec.ts` checks that the shell renders and that axe reports no serious or critical violations.
+- `playwright.config.ts` starts two web servers: the mock API (port 3001, 0–50 ms latency) and the dev server.
+- `e2e/smoke.spec.ts` covers the shell: greeting loaded from the API, `aria-current` on the active section, role switching that survives a reload, the 404 page and its title, and an axe scan.
+
+### What the unit tests cover so far
+
+| Spec                                      | Behaviour                                                                                                               |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `core/api/http-pipeline.spec.ts`          | token only for API calls, demo fault header, GET retry with backoff, no retry for writes, one toast, `SKIP_ERROR_TOAST` |
+| `core/errors/app-error.spec.ts`           | status → error kind, which messages reach the user                                                                      |
+| `core/notifications/toasts.spec.ts`       | dedupe window, pause/resume, max visible                                                                                |
+| `core/auth/*.spec.ts`                     | role persistence, guard redirect for viewers                                                                            |
+| `core/layout/**/*.spec.ts`, `app.spec.ts` | greeting and fallback, role menu, nav `aria-current`, landmarks and skip link                                           |
+| `shared/util/initials.spec.ts`            | initials for people and companies                                                                                       |
 
 ## Decisions and rationale
 

@@ -2,6 +2,10 @@
 
 Newest first. Format: `## [YYYY-MM-DD] <add|update|remove> | <branch> — <summary>`, then the pages touched.
 
+## [2026-12-03] add | feat/core-shell — core layer, UI foundations, app shell
+
+Updated pages: index, core (new), ui-foundations (new), decisions/0003-ui-primitives (new), architecture, testing, gotchas. Tooling page unchanged: the new runtime dependencies (@angular/cdk, @fontsource-variable/manrope) are documented in ui-foundations and ADR 0003.
+
 ## [2026-12-03] add | feat/mock-api — mock API, seed generator, Vercel function
 
 Updated pages: index, mock-api (new), decisions/0002-mock-api-and-hosting (new), tooling, testing, gotchas

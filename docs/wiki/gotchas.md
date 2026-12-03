@@ -57,6 +57,30 @@ Only real problems hit on this project. Each entry: **Mistake**, **Fix**, **Why*
 
 ## Angular
 
+### Moving focus on every NavigationEnd breaks filter inputs
+
+- **Mistake:** focusing `<main>` on each `NavigationEnd` for screen-reader users.
+- **Fix:** compare the path without query string and move focus only when it changes (`core/layout/shell.ts`).
+- **Why:** filters, sorting and pagination are query-param navigations; focus would jump away while typing.
+
+### CDK menus can't be styled from the component
+
+- **Mistake:** styling `.menu` in `header.scss` (or through `::ng-deep`).
+- **Fix:** global `src/styles/_menu.scss`, which also includes the CDK overlay structural styles.
+- **Why:** menus render in the overlay container at the end of `<body>`, outside the component's view and emulated encapsulation.
+
+### `angular.json` styles need a `.css` path for packages
+
+- **Mistake:** adding `"@fontsource-variable/manrope"` to `styles`.
+- **Fix:** `"@fontsource-variable/manrope/index.css"`.
+- **Why:** the builder schema requires a stylesheet extension; package-relative paths are still resolved from `node_modules`.
+
+### `aria-label` on a button that shows text fails axe
+
+- **Mistake:** `aria-label="Account menu for Arthur Reed"` on the avatar button that shows "AR".
+- **Fix:** decorative initials plus visually hidden text inside the button.
+- **Why:** WCAG 2.5.3 (Label in Name): voice-control users say what they see.
+
 ### The generated agent guidance prefers Signal Forms
 
 - **Mistake:** following the generic `ng new --ai-config` advice and building forms with Signal Forms.
