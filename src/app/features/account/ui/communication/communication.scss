@@ -111,3 +111,9 @@
   background: rgb(59 185 121 / 25%);
   font-size: var(--text-md);
 }
+
+.message__reply {
+  display: flex;
+  min-width: 7.5rem;
+  margin-block-start: var(--space-3);
+}

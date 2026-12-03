@@ -1,7 +1,8 @@
 import { CdkMenu, CdkMenuGroup, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
 import { DatePipe } from '@angular/common';
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { Icon } from '../../../../shared/ui/icon/icon';
+import { ReplyForm } from '../../forms/reply-form';
 import { StateMessage } from '../../../../shared/ui/state-message/state-message';
 import type { Group, MessageFilter } from '../../data-access/account.store';
 import type { Message, MessageStatus } from '../../data-access/models';
@@ -21,7 +22,16 @@ const GROUP_OPTIONS: readonly { value: MessageFilter['group']; label: string }[]
 
 @Component({
   selector: 'app-communication',
-  imports: [CdkMenu, CdkMenuGroup, CdkMenuItemRadio, CdkMenuTrigger, DatePipe, Icon, StateMessage],
+  imports: [
+    CdkMenu,
+    CdkMenuGroup,
+    CdkMenuItemRadio,
+    CdkMenuTrigger,
+    DatePipe,
+    Icon,
+    ReplyForm,
+    StateMessage,
+  ],
   templateUrl: './communication.html',
   styleUrl: './communication.scss',
 })
@@ -35,6 +45,8 @@ export class Communication {
   readonly filterChange = output<Partial<MessageFilter>>();
   readonly retry = output();
 
+  /** The message whose reply form is open (one at a time). */
+  protected readonly replyingTo = signal<number | null>(null);
   protected readonly statusOptions = STATUS_OPTIONS;
   protected readonly groupOptions = GROUP_OPTIONS;
 

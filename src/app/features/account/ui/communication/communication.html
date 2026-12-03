@@ -81,6 +81,18 @@
                     }}
                   </p>
                 }
+                @if (replyingTo() === message.id) {
+                  <app-reply-form [message]="message" (closed)="replyingTo.set(null)" />
+                } @else if (canReply()) {
+                  <button
+                    type="button"
+                    class="btn btn--primary message__reply"
+                    [attr.aria-describedby]="'message-' + message.id"
+                    (click)="replyingTo.set(message.id)"
+                  >
+                    Reply
+                  </button>
+                }
               </article>
             </li>
           }
