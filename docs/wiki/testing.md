@@ -22,7 +22,7 @@ Three layers. Logic and services get unit tests, interactive components get Test
 | --------- | ----------------------------------------------------------------------- | ------------------ |
 | Unit      | Vitest through `@angular/build:unit-test`, jsdom                        | `npm test`         |
 | Component | Angular Testing Library (`@testing-library/angular/zoneless`), jest-dom | `npm test`         |
-| E2E       | Playwright (Chromium, 1440×900), `@axe-core/playwright`                 | `npm run e2e`      |
+| E2E       | Playwright (Chromium 1440×900; axe sweep also at 768×1024), axe-core    | `npm run e2e`      |
 | API       | `node:test` against `createMockApi()` on an ephemeral port              | `npm run test:api` |
 
 - `src/test-setup.ts` registers the jest-dom matchers; `angular.json` points the test target's `setupFiles` at it.
@@ -33,6 +33,8 @@ Three layers. Logic and services get unit tests, interactive components get Test
 - `e2e/account.spec.ts`: navigation from the dashboard, computed totals, optimistic Apply with rollback under simulated errors, viewer role, 404 for unknown accounts, axe including deferred sections.
 - **E2E data**: tests that change data call `POST /api/__reset` first, so reruns against a reused local server behave the same as CI's fresh server. The suite runs on one worker so a reset can never land in the middle of another test.
 - `e2e/dashboard.spec.ts`: filter, sort and reload restore state from the URL; debounced search; queue tabs; viewer role hides write actions; axe on the loaded dashboard.
+- `e2e/a11y.spec.ts` sweeps every route (dashboard, grouped dashboard, account, both policy dialogs, placeholders, 403, 404). It scrolls so deferred sections render, then fails on **any** axe violation (WCAG 2.2 A/AA and best-practice rules, moderate impact included) and on horizontal page overflow. The `tablet` project (768×1024) runs only this spec; `desktop` runs everything.
+- `e2e/keyboard.spec.ts` uses key presses only: the skip link focuses `<main>` and the next Tab lands on the queue tabs; arrow keys select a tab and update the URL; Escape closes a CDK menu and returns focus to its trigger; the policy dialog takes focus on its first field, keeps it inside through 20 Tabs and gives it back to "+ New policy" on Escape.
 - `e2e/smoke.spec.ts` covers the shell: greeting loaded from the API, `aria-current` on the active section, role switching that survives a reload, the 404 page and its title, and an axe scan.
 
 ### What the unit tests cover so far
@@ -60,12 +62,13 @@ Three layers. Logic and services get unit tests, interactive components get Test
 - **The zoneless Testing Library entry** matches the zoneless app: it waits on Angular's own stability instead of patching zone.js.
 - **Angular bindings in component tests**: the zoneless Testing Library entry takes `bindings: [inputBinding(…), outputBinding(…)]` instead of `inputs` / `on`.
 - **Queries by role and label** test what users and assistive technology see, so the tests double as accessibility checks.
-- **axe in e2e** catches contrast and ARIA problems on real rendered pages, which jsdom cannot.
+- **axe in e2e** catches contrast and ARIA problems on real rendered pages, which jsdom cannot. The flow specs check after interactions and fail on serious or critical issues; the route sweep is strict, so a moderate issue such as a duplicate landmark or a skipped heading level also fails the build.
+- **Overflow is asserted, not eyeballed**: the 768 px sweep would have caught the hidden-text overflow described in [gotchas](gotchas.md) (verified by reverting the fix).
 
 ## How to verify
 
 1. `npm test`: all specs pass.
-2. `npm run e2e`: the smoke test passes (run `npx playwright install chromium` once).
+2. `npm run e2e`: both projects pass (run `npx playwright install chromium` once).
 
 ## See also
 

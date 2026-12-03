@@ -22,8 +22,14 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      // The smallest width the layout supports: repeat the axe and overflow sweep there.
+      name: 'tablet',
+      testMatch: 'a11y.spec.ts',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } },
     },
   ],
   webServer: [
