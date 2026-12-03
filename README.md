@@ -111,7 +111,7 @@ Paths are relative to `src/app/`.
 | E   | CDK used selectively, no admin theme                                         | CDK Menu, Dialog, Overlay; Angular Aria tabs ([ADR 0003](docs/wiki/decisions/0003-ui-primitives.md))                                                                                                                       |
 | E   | Tables: trackBy, sticky headers, active rows, focus management               | `@for … track id`; sticky `th` where a table scrolls vertically (work queue); hover and `:focus-within` row highlight; `aria-sort`; focus moves to `<main>` on page change and back to the trigger after menus and dialogs |
 | F   | Simple SVG charts from API data, client-side aggregation                     | `shared/charts/` (sparkline, meter bar), bullet gauges; totals, rate change, weighted loss ratio and exposure split computed in `policy-math.ts`                                                                           |
-| G   | 6–10 unit tests, 1 e2e happy path                                            | 107 unit and component tests, 8 API contract tests, 30 e2e tests ([Testing](#testing))                                                                                                                                     |
+| G   | 6–10 unit tests, 1 e2e happy path                                            | 108 unit and component tests, 9 API contract tests, 31 e2e tests ([Testing](#testing))                                                                                                                                     |
 | H   | Scripts `start`, `start:api`, `build`, `lint`, `test`, `e2e`                 | all in `package.json`, plus the ones in the table above                                                                                                                                                                    |
 | H   | CI runs lint, test, build on PR                                              | `.github/workflows/ci.yml` ([CI and delivery](#ci-and-delivery))                                                                                                                                                           |
 
@@ -168,7 +168,8 @@ flowchart LR
 ```
 
 - **Cancellation:** list reads use `switchMap`, so a new filter cancels the request in flight and a slow old response can never overwrite a newer one. Switching accounts cancels the previous account's section requests.
-- **Caching and deduping:** `ApiCache` (`core/api/api-cache.ts`) shares one in-flight request between callers and keeps the result for a TTL using `shareReplay({ bufferSize: 1, refCount: false })`. Failed requests are not cached, and mutations invalidate keys by prefix. It backs reference data (work-queue counts shared by the header and the tabs, portfolio goals, news) and the account detail, which the title resolver, the data resolver and the page request at once. Lists are not cached: they are cheap and should always be fresh.
+- **Caching and deduping:** `ApiCache` (`core/api/api-cache.ts`) shares one in-flight request between callers and keeps the result for a TTL using `shareReplay({ bufferSize: 1, refCount: false })`. Failed requests are not cached. It backs reference data: work-queue counts (one request for the header and the tabs), portfolio goals and news, plus the account detail, which the title and data resolvers both need and which makes returning to an account instant. Lists are not cached: they depend on filters, change after writes and are cheap, so they are always fetched fresh, and `switchMap` drops stale responses.
+- **Invalidation:** a mutation invalidates the keys it makes stale, and readers that use `ApiCache.watch()` refetch on their own. Marking a task completed invalidates the work-queue counts, so the header's open-task count and the tab badge both update without knowing about each other. Shared keys live in `core/api/cache-keys.ts`.
 - **Errors:** the error interceptor maps every failure to an `AppError` with a kind (`network`, `unauthorized`, `forbidden`, `not-found`, `conflict`, `validation`, `server`, `unknown`) and a user-facing message, then shows one toast. 5xx responses never leak server text. Retries happen inside the error handler, so the user sees one toast after the last attempt. Requests that show their errors inline (form submits, the uniqueness check) opt out with the `SKIP_ERROR_TOAST` context token. The error is rethrown, so stores can roll back and forms can show field errors.
 - **Loading, empty and error states per section:** each widget and account section loads independently. If one request fails, only that section shows an error with _Try again_, and the rest of the page keeps working. Reloads keep the current rows visible but dimmed (`aria-busy`) instead of flashing skeletons.
 - **No leaks:** stores subscribe through `rxMethod` (cleaned up with the store); components that subscribe to long-lived streams use `takeUntilDestroyed()`; template data comes from signals, not manual subscriptions.
@@ -213,9 +214,9 @@ Two mock roles, `underwriter` and `viewer`, map to permissions (`account:read`, 
 
 | Layer | Count               | What it covers                                                                                                                                                                                                                                            |
 | ----- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit  | 107 tests, 24 files | HTTP pipeline (token, retry, one toast), `AppError` mapping, toasts, cache, guard, URL ↔ query parsing, request cancellation, store rollbacks, resolver outcomes, policy math, validators (fake timers for the debounce), form behaviour, tabs, paginator |
-| API   | 8                   | the mock API contract the app relies on: auth, roles, pagination headers, uniqueness, validation, fault injection                                                                                                                                         |
-| E2E   | 30 (+9 at 768 px)   | happy paths on both screens, URL state across reload, optimistic rollback under simulated errors, viewer restrictions, add-policy flow, scroll and focus after navigation, axe sweep, keyboard-only paths                                                 |
+| Unit  | 108 tests, 24 files | HTTP pipeline (token, retry, one toast), `AppError` mapping, toasts, cache, guard, URL ↔ query parsing, request cancellation, store rollbacks, resolver outcomes, policy math, validators (fake timers for the debounce), form behaviour, tabs, paginator |
+| API   | 9                   | the mock API contract the app relies on: auth, roles, pagination headers, uniqueness, validation, fault injection                                                                                                                                         |
+| E2E   | 31 (+9 at 768 px)   | happy paths on both screens, URL state across reload, optimistic rollback under simulated errors, viewer restrictions, add-policy flow, scroll and focus after navigation, axe sweep, keyboard-only paths                                                 |
 
 Component tests use Angular Testing Library's zoneless entry and query by role and label, so they also exercise accessible names. There are no snapshot tests. Tests that change data reset the mock API first, and Playwright runs on one worker so a reset can't land in the middle of another test. More: [testing](docs/wiki/testing.md).
 
@@ -226,23 +227,23 @@ Component tests use Angular Testing Library's zoneless entry and query by role a
 - **Dependencies:** exact versions only, no release younger than 7 days, npm install scripts denied by default (`allowScripts`). TypeScript stays on 6.0 because npm's `latest` (7.x) is not supported by Angular 22.3.
 - **History:** one pull request per stage (setup, mock API, core shell, dashboard, account, forms, accessibility, README), each with a few Conventional Commits.
 
-## Design feedback
+## Deviations from the mockups
 
-Issues found in the mockups while building them, and what the app does instead:
+Where the mockups contradict themselves or the data, the app follows the data and states the rule. Each deviation and why:
 
-1. **Typos:** "Prorerty", "Meduim", "DESICION SUPPORT", "Risks Models".
-2. **Raw HTML entity** in a message preview (`client&#39;s`, double-escaped). Message text is decoded when the DTO is mapped and rendered as plain text, never through `innerHTML`.
-3. **Mixed date formats** (`04/16/2025`, `13/03/2026`, `6/30/2026`). The app uses `MM/dd/yyyy` everywhere.
-4. **Winnability dots** are all filled for every level. Here they encode the level (4/3/2/1) and come with text.
-5. **Policies table totals** (6.9 % rate change, 58.3 % loss ratio) match no formula from the rows. The app computes them and states the formulas under the table: rate change compares renewal and expiring premium of renewing policies, and loss ratio is weighted by expiring premium.
-6. **Inconsistent policies:** there is a Property card without a table row, and the exposure split (71.4 / 20 / 8.6) leaves out Umbrella. Cards, table and exposure now come from the same API data, and Umbrella is excluded from exposure as an excess layer. The rule is written down in `policy-math.ts`.
-7. **Premium Growth "$123M vs $150M"** for an account of about $1M. Replaced with plausible figures ($875K vs $1.3M).
-8. **"MK" initials labelled "Me"** for a user named Arthur Reed. "Me" rows now show the current user's own initials.
-9. **The account logo** is a watermarked stock preview. The app shows an initials avatar instead.
-10. **Five identical "Admin" nav items.** The app shows named sections, and the overflow arrows from the mockup appear only when the pills don't fit.
-11. **Loss-ratio colour thresholds** are not defined. Inferred as green below 35 %, amber below 65 % and red above that, in one tested function.
-12. **Six colour pairs fail WCAG AA contrast**, for example white on `#3B82F6` buttons (3.7:1). They were adjusted to the nearest passing shade.
-13. **"You have 12 open tasks"** in the header equals the _Assigned to me_ badge, which counts every assigned item, completed ones included. Kept as in the mockup; a real API would count open items only.
+1. **Typos** ("Prorerty", "Meduim", "DESICION SUPPORT", "Risks Models") are corrected.
+2. **Message text** with a double-escaped entity (`client&#39;s`) is decoded when the DTO is mapped and rendered as plain text, never through `innerHTML`.
+3. **Dates** use one format, `MM/dd/yyyy`. The mockups mix `04/16/2025`, `13/03/2026` and `6/30/2026`.
+4. **Winnability dots** encode the level (4/3/2/1) and come with text. In the mockups all four are filled for every level.
+5. **Policies table totals** are computed from the rows, with the formulas under the table: rate change compares renewal and expiring premium of renewing policies, and loss ratio is weighted by expiring premium. The mockup's 6.9 % and 58.3 % don't follow from its rows.
+6. **Policy cards, table and exposure** come from the same API data. The mockup has a Property card without a table row. Umbrella is left out of the exposure split as an excess layer, which reproduces the mockup's 71.4 / 20 / 8.6 (rule in `policy-math.ts`).
+7. **Premium Growth** shows $875K vs a $1.3M target, in scale with the account. The mockup says $123M vs $150M for an account of about $1M.
+8. **"Me" rows** show the current user's initials. The mockup shows "MK" for Arthur Reed.
+9. **The account logo** is an initials avatar. The mockup's image is a watermarked stock preview.
+10. **Navigation** shows named sections instead of five identical "Admin" items. The overflow arrows appear only when the pills don't fit.
+11. **Loss-ratio colours** switch at 35 % and 65 % (green, amber, red), in one tested function. The mockups use the colours without stating thresholds.
+12. **Contrast:** six colour pairs that fail WCAG AA, for example white on `#3B82F6` buttons (3.7:1), use the nearest passing shade ([table](docs/wiki/ui-foundations.md#contrast-adjustments-wcag-aa)).
+13. **Open tasks:** "You have 12 open tasks" and the _Assigned to me (12)_ badge count open items and drop to 11 when a task is marked completed. The list still shows completed items, as in the mockup, where a completed row sits under the same "12".
 
 ## AI tools and where they were used
 
@@ -252,7 +253,7 @@ I used **Claude Code** (Anthropic's coding agent) as an implementation partner a
 
 - **Scope and plan:** eight stages, one pull request each, with the trade-offs agreed before any code was written.
 - **Architecture:** `core/shared/features` boundaries enforced by ESLint; page-scoped SignalStores with the URL as the source of truth; the interceptor chain and `ApiCache`; the routed policy dialog; checks by permission instead of role. Each decision and its rejected alternatives is an ADR in `docs/wiki/decisions/`.
-- **UX and accessibility calls:** per-section loading and error states, optimistic updates with rollback, focus management, the contrast fixes and the design feedback above.
+- **UX and accessibility calls:** per-section loading and error states, optimistic updates with rollback, focus management, the contrast fixes and the deviations from the mockups above.
 - **Review and QA:** I checked every stage in its Vercel preview before merging it and sent back what I found, for example the scroll position on filter changes and the alignment of form fields.
 
 **The agent's part:** writing components, stores, the mock API and tests to that plan; extracting the design tokens and icons from the SVG mockups; running screenshot comparisons with the mockups, axe audits and keyboard-only walks; drafting the docs.
@@ -272,7 +273,7 @@ Details: [tooling](docs/wiki/tooling.md#ai-tooling). No design-to-code generator
 
 - Everything in _What needs to be implemented_ and Required features A–H.
 - Routed policy dialog, grouping in both tables, per-section error handling, and RBAC enforced on the API too.
-- Strict accessibility checks, the AI-ready docs layer, and the design feedback list above.
+- Strict accessibility checks, the AI-ready docs layer, and the deviations from the mockups above, each with its reason.
 
 **Not done (out of scope for this release):**
 
