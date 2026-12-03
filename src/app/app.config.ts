@@ -16,6 +16,7 @@ import {
 import { routes } from './app.routes';
 import { provideApi } from './core/api/provide-api';
 import { GlobalErrorHandler } from './core/errors/global-error-handler';
+import { providePageScrolling } from './core/layout/page-scroll';
 import { PageTitleStrategy } from './core/layout/page-title.strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -25,10 +26,12 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
+      // Anchors only; providePageScrolling() decides the rest (no jump to the top on filter changes).
+      withInMemoryScrolling({ scrollPositionRestoration: 'disabled', anchorScrolling: 'enabled' }),
       withViewTransitions({ skipInitialTransition: true }),
       withPreloading(PreloadAllModules),
     ),
+    providePageScrolling(),
     { provide: TitleStrategy, useClass: PageTitleStrategy },
     // MM/dd/yyyy is the mockup's format. No timezone override: DatePipe already reads date-only
     // strings ("2025-04-16") as local calendar dates (see docs/wiki/gotchas.md).

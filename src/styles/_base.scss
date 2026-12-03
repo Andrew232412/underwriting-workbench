@@ -107,6 +107,11 @@ table {
   outline: none;
 }
 
+// Sections focused by an in-page link (see Shell). They aren't controls, so no focus ring.
+section[tabindex='-1']:focus {
+  outline: none;
+}
+
 ::selection {
   background: var(--color-primary-deep);
 }

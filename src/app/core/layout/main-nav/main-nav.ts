@@ -69,8 +69,18 @@ export class MainNav {
     this.canScrollForward.set(list.scrollLeft < maxScroll - 1);
   }
 
+  /**
+   * Scrolls the list, and only the list, so the current section's pill is visible.
+   * `scrollIntoView()` would also scroll the window up to the nav on every navigation,
+   * including filter and sort changes further down the page.
+   */
   private revealActiveItem(): void {
-    const active = this.list().nativeElement.querySelector('[aria-current="page"]');
-    active?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const list = this.list().nativeElement;
+    const active = list.querySelector('[aria-current="page"]');
+    if (!active) return;
+    const visible = list.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.left < visible.left) list.scrollLeft -= visible.left - item.left;
+    else if (item.right > visible.right) list.scrollLeft += item.right - visible.right;
   }
 }

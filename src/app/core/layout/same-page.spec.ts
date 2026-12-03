@@ -1,6 +1,6 @@
-import { isSamePage } from './shell';
+import { isSamePage, pathOf } from './same-page';
 
-describe('isSamePage (focus management after navigation)', () => {
+describe('isSamePage (focus and scroll after navigation)', () => {
   it.each([
     ['/dashboard', '/dashboard', true],
     ['/accounts/103', '/accounts/103/policies/new', true],
@@ -8,7 +8,11 @@ describe('isSamePage (focus management after navigation)', () => {
     ['/accounts/103', '/accounts/104', false],
     ['/accounts/10', '/accounts/103', false],
     ['/dashboard', '/accounts/103', false],
-  ])('%s → %s keeps focus: %s', (previous, current, expected) => {
+  ])('%s → %s is the same page: %s', (previous, current, expected) => {
     expect(isSamePage(previous, current)).toBe(expected);
+  });
+
+  it('compares paths without query params and fragments', () => {
+    expect(pathOf('/dashboard?page=2&sort=name#my-accounts')).toBe('/dashboard');
   });
 });

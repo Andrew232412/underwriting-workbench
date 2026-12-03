@@ -1,6 +1,8 @@
 import { Dialog, type DialogRef } from '@angular/cdk/dialog';
+import { Location } from '@angular/common';
 import { Component, DestroyRef, Injector, effect, inject, input, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { pathOf } from '../../../core/layout/same-page';
 import { Toasts } from '../../../core/notifications/toasts';
 import { AccountStore } from '../data-access/account.store';
 import type { Policy } from '../data-access/models';
@@ -23,6 +25,12 @@ export class PolicyEditorRoute {
   private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
   private readonly toasts = inject(Toasts);
+  private readonly location = inject(Location);
+  /**
+   * Opened from its account page, so closing can go back in history and Back afterwards doesn't
+   * reopen the dialog. A deep link has no such entry to go back to.
+   */
+  private readonly openedFromAccount = this.cameFromAccountPage();
   private dialogRef: DialogRef<Policy, PolicyFormDialog> | null = null;
   private leaving = false;
 
@@ -70,10 +78,22 @@ export class PolicyEditorRoute {
   }
 
   /**
-   * Relative to the parent route: '..' from 'policies/new' would only drop one URL segment
-   * and land on /accounts/:id/policies, which doesn't exist.
+   * Back in history when the dialog was opened from the account page. Otherwise replace the
+   * dialog's URL with the account page. Relative to the parent route: '..' from 'policies/new'
+   * would only drop one URL segment and land on /accounts/:id/policies, which doesn't exist.
    */
   private backToAccount(): void {
-    void this.router.navigate(['.'], { relativeTo: this.route.parent });
+    if (this.openedFromAccount) {
+      this.location.back();
+    } else {
+      void this.router.navigate(['.'], { relativeTo: this.route.parent, replaceUrl: true });
+    }
+  }
+
+  private cameFromAccountPage(): boolean {
+    const previous = this.router.currentNavigation()?.previousNavigation?.finalUrl;
+    if (!previous || !this.route.parent) return false;
+    const account = this.router.createUrlTree(['.'], { relativeTo: this.route.parent });
+    return pathOf(this.router.serializeUrl(previous)) === pathOf(this.router.serializeUrl(account));
   }
 }
