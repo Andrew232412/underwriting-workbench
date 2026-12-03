@@ -4,7 +4,7 @@ Newest first. Format: `## [YYYY-MM-DD] <add|update|remove> | <branch> — <summa
 
 ## [2026-12-03] update | fix/ux-review — scroll and focus after navigation, routed dialog history, icons, final review fixes
 
-Updated pages: core (scroll policy, anchor focus, header search, nav pill scrolling, reset item, Account not found), dashboard (header search target, paging scroll), forms (dialog close goes back, field layout, select chevron), account (Account not found), ui-foundations (UI glyph icons), testing (navigation spec, same-page spec, duplicate axe checks removed), gotchas (router scroll restoration, scrollIntoView, CDK block scroll), plus fixes from a code review: forms (no closing mid-save, cancelled save rolls back), core (cache eviction, reset in DemoSettings)
+Updated pages: core (scroll policy, anchor focus, header search, nav pill scrolling, reset item, Account not found), dashboard (header search target, paging scroll), forms (dialog close goes back, field layout, select chevron), account (Account not found), ui-foundations (UI glyph icons), testing (navigation spec, same-page spec, duplicate axe checks removed), gotchas (router scroll restoration, scrollIntoView, CDK block scroll), plus fixes from a code review: forms (no closing mid-save, cancelled save rolls back), core (cache eviction, reset in DemoSettings, `ApiCache.watch` and real invalidation), dashboard and mock-api (open-task counts)
 
 ## [2026-12-03] update | docs/readme — README, screenshots, work queue and policies table fit at 1440 px
 

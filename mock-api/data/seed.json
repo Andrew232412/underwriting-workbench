@@ -4669,6 +4669,50 @@
       "type": "Underwriter Referral",
       "status": "Pending Review",
       "createdAt": "2025-04-29"
+    },
+    {
+      "id": 24,
+      "queue": "assigned",
+      "originator": "Lena Fischer",
+      "clientName": "Kiehn Inc",
+      "accountId": 111,
+      "line": "Property",
+      "type": "Submission Review",
+      "status": "New",
+      "createdAt": "2025-04-08"
+    },
+    {
+      "id": 25,
+      "queue": "assigned",
+      "originator": "Omar Haddad",
+      "clientName": "Crist, Haag and Hauck",
+      "accountId": 115,
+      "line": "Environmental Liability",
+      "type": "Endorsement Request",
+      "status": "Pending Review",
+      "createdAt": "2025-04-13"
+    },
+    {
+      "id": 26,
+      "queue": "assigned",
+      "originator": "Sam Masters",
+      "clientName": "Rath - Abbott",
+      "accountId": 121,
+      "line": "D&O Liability",
+      "type": "Loss Control Request",
+      "status": "New",
+      "createdAt": "2025-04-18"
+    },
+    {
+      "id": 27,
+      "queue": "assigned",
+      "originator": "Annalise Willis",
+      "clientName": "Schmitt Group",
+      "accountId": 126,
+      "line": "Professional Liability",
+      "type": "Underwriter Referral",
+      "status": "Pending Review",
+      "createdAt": "2025-04-23"
     }
   ],
   "news": [

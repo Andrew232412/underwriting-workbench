@@ -1,5 +1,14 @@
 import { Service } from '@angular/core';
-import { type Observable, catchError, shareReplay, throwError } from 'rxjs';
+import {
+  type Observable,
+  Subject,
+  catchError,
+  filter,
+  shareReplay,
+  startWith,
+  switchMap,
+  throwError,
+} from 'rxjs';
 
 interface Entry {
   readonly expiresAt: number;
@@ -9,14 +18,16 @@ interface Entry {
 export const DEFAULT_TTL_MS = 60_000;
 
 /**
- * Request cache and de-duplication for reference data (counts, goals, news, an account opened by
- * the resolver and then by the page). Concurrent and repeated subscribers within the TTL share one
- * HTTP request through shareReplay. Failures are never cached, so the next call retries.
- * Mutations call `invalidate(prefix)` for the keys they make stale.
+ * Request cache and de-duplication for reference data (work-queue counts, goals, news, the account
+ * that the title and data resolvers both load). Concurrent and repeated subscribers within the TTL
+ * share one HTTP request through shareReplay. Failures are never cached, so the next call retries.
+ * Mutations call `invalidate(prefix)` for the keys they make stale; readers that use `watch()`
+ * then refetch on their own, without knowing who changed the data.
  */
 @Service()
 export class ApiCache {
   private readonly entries = new Map<string, Entry>();
+  private readonly invalidated = new Subject<string>();
 
   get<T>(key: string, request: () => Observable<T>, ttlMs = DEFAULT_TTL_MS): Observable<T> {
     const now = Date.now();
@@ -37,10 +48,23 @@ export class ApiCache {
     return value$;
   }
 
+  /**
+   * `get()` that emits again after every `invalidate()` matching the key. For data that several
+   * places show and a mutation changes: the open-task count in the header and the queue tabs.
+   */
+  watch<T>(key: string, request: () => Observable<T>, ttlMs = DEFAULT_TTL_MS): Observable<T> {
+    return this.invalidated.pipe(
+      filter((prefix) => key.startsWith(prefix)),
+      startWith(null),
+      switchMap(() => this.get(key, request, ttlMs)),
+    );
+  }
+
   /** Drops every entry whose key starts with `prefix`, e.g. `invalidate('/accounts/103')`. */
   invalidate(prefix: string): void {
     for (const key of this.entries.keys()) {
       if (key.startsWith(prefix)) this.entries.delete(key);
     }
+    this.invalidated.next(prefix);
   }
 }

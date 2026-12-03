@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { type Observable, catchError, map, of } from 'rxjs';
 import { API_BASE_URL } from '../../api/api-base-url';
 import { ApiCache } from '../../api/api-cache';
+import { CACHE_KEYS } from '../../api/cache-keys';
 
 interface ProfileDto {
   firstName: string;
@@ -48,12 +49,14 @@ export class HeaderData {
     ),
   );
 
-  /** "Open tasks" in the mockup equals the "Assigned to me" tab badge. */
+  /**
+   * Open items in "Assigned to me", the same number as that tab's badge. Shared through ApiCache
+   * with the badges (one request for both) and refreshed when a work item's status changes.
+   */
   readonly openTasks = toSignal<Loadable<number>>(
     this.load(
-      // Shared through ApiCache with the dashboard's tab badges: one request for both.
       this.cache
-        .get('/work-queue/counts', () =>
+        .watch(CACHE_KEYS.workQueueCounts, () =>
           this.http.get<WorkQueueCountsDto>(`${this.baseUrl}/work-queue/counts`),
         )
         .pipe(map((counts) => counts.assigned)),

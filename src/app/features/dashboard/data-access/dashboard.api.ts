@@ -1,8 +1,9 @@
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { type Observable, map } from 'rxjs';
+import { type Observable, map, tap } from 'rxjs';
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { ApiCache } from '../../../core/api/api-cache';
+import { CACHE_KEYS } from '../../../core/api/cache-keys';
 import { SKIP_ERROR_TOAST } from '../../../core/errors/error.interceptor';
 import { type AccountsQuery, toHttpParams } from './accounts-query';
 import type {
@@ -41,9 +42,10 @@ export class DashboardApi {
       .pipe(map((items) => items.map(toWorkItem)));
   }
 
+  /** Open items per queue; emits again whenever a status change invalidates the counts. */
   workQueueCounts(): Observable<WorkQueueCounts> {
     return this.cache
-      .get('/work-queue/counts', () =>
+      .watch(CACHE_KEYS.workQueueCounts, () =>
         this.http.get<WorkQueueCountsDto>(`${this.baseUrl}/work-queue/counts`),
       )
       .pipe(
@@ -55,15 +57,22 @@ export class DashboardApi {
       );
   }
 
+  /**
+   * A status change can open or close an item, so the counts (header and tab badges) are
+   * invalidated once it succeeds. The store reports failures itself ("...reverted"), so the
+   * generic toast is skipped.
+   */
   updateWorkItemStatus(id: number, status: WorkItemStatus): Observable<WorkItem> {
-    // The store reports the failure itself ("...reverted"), so skip the generic toast.
     return this.http
       .patch<WorkItemDto>(
         `${this.baseUrl}/work-queue/${id}`,
         { status },
         { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
       )
-      .pipe(map(toWorkItem));
+      .pipe(
+        map(toWorkItem),
+        tap(() => this.cache.invalidate(CACHE_KEYS.workQueueCounts)),
+      );
   }
 
   portfolioGoals(): Observable<PortfolioGoals> {

@@ -71,4 +71,18 @@ describe('ApiCache', () => {
 
     expect(calls).toBe(3);
   });
+
+  it('lets watchers refetch after an invalidation, and only for matching keys', () => {
+    let counts = 12;
+    const values: number[] = [];
+    const goals: string[] = [];
+    cache.watch('/work-queue/counts', () => of(counts)).subscribe((v) => values.push(v));
+    cache.watch('/goals', request('goals')).subscribe((v) => goals.push(v));
+
+    counts = 11;
+    cache.invalidate('/work-queue/counts');
+
+    expect(values).toEqual([12, 11]);
+    expect(goals).toEqual(['goals']);
+  });
 });

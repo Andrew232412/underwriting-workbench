@@ -48,6 +48,23 @@ test.describe('dashboard', () => {
     await expect(queue.getByRole('tabpanel').getByText('New', { exact: true })).toHaveCount(0);
   });
 
+  test('completing a task lowers the open-task count in the header and on the tab', async ({
+    page,
+    request,
+  }) => {
+    expect((await request.post('/api/__reset')).status()).toBe(204);
+    await page.goto('/dashboard');
+    await expect(page.getByText('Hi Arthur, welcome! You have 12 open tasks.')).toBeVisible();
+    const queue = page.getByRole('region', { name: 'Work Queue' });
+
+    await queue.getByRole('button', { name: 'Actions for NAMEX Tech Solutions' }).click();
+    await page.getByRole('menuitem', { name: 'Mark as completed' }).click();
+
+    await expect(page.getByText('Hi Arthur, welcome! You have 11 open tasks.')).toBeVisible();
+    await expect(queue.getByRole('tab', { name: /Assigned to me \(11\)/ })).toBeVisible();
+    expect((await request.post('/api/__reset')).status()).toBe(204);
+  });
+
   test('read-only role hides write actions', async ({ page }) => {
     await page.goto('/dashboard');
     await page.getByRole('button', { name: /account menu/i }).click();

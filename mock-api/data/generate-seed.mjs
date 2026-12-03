@@ -451,7 +451,8 @@ const policies = [
 ];
 
 // ---------------------------------------------------------------------------------------------
-// Work queue: 12 assigned (first 6 as in the mockup), 8 pending review, 3 referrals
+// Work queue: 16 assigned, 12 of them open (first 6 rows as in the mockup), 8 pending review,
+// 3 referrals. The tab badges and "You have 12 open tasks" count open items, as the mockup does.
 // ---------------------------------------------------------------------------------------------
 
 /** @type {Omit<WorkQueueItem, 'id'>[]} */
@@ -558,12 +559,42 @@ function generateWorkItems(queue, count) {
   });
 }
 
+/**
+ * Open items that bring "Assigned to me" to the mockup's 12 open tasks (the generated ones include
+ * completed items). Built without faker, so the random data generated after them stays the same.
+ * @returns {Omit<WorkQueueItem, 'id'>[]}
+ */
+function openAssignedItems() {
+  /** @type {[number, string, string, WorkQueueItem['status'], string][]} */
+  const rows = [
+    [10, 'Lena Fischer', 'Submission Review', 'New', '2025-04-08'],
+    [14, 'Omar Haddad', 'Endorsement Request', 'Pending Review', '2025-04-13'],
+    [20, 'Sam Masters', 'Loss Control Request', 'New', '2025-04-18'],
+    [25, 'Annalise Willis', 'Underwriter Referral', 'Pending Review', '2025-04-23'],
+  ];
+  return rows.map(([accountIndex, originator, type, status, createdAt]) => {
+    const account = accounts[accountIndex];
+    if (!account) throw new Error(`No account at index ${accountIndex}`);
+    return {
+      queue: /** @type {const} */ ('assigned'),
+      originator,
+      clientName: account.name,
+      accountId: account.id,
+      line: account.primaryLine,
+      type,
+      status,
+      createdAt,
+    };
+  });
+}
+
 /** @type {WorkQueueItem[]} */
 const workQueue = [
   ...mockupWorkItems,
   ...generateWorkItems('assigned', 6),
   ...generateWorkItems('pending-review', 8),
   ...generateWorkItems('referrals', 3),
+  ...openAssignedItems(),
 ].map((item, i) => ({ id: i + 1, ...item }));
 
 // ---------------------------------------------------------------------------------------------

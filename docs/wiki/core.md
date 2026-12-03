@@ -39,7 +39,8 @@ flowchart LR
 
 ### Caching and loadable values (`core/api`)
 
-- `ApiCache.get(key, request, ttl)`: concurrent and repeated callers within the TTL share one request (`shareReplay({ bufferSize: 1, refCount: false })`). Failures are removed from the cache (only that entry, never a newer one for the same key), so the next call retries. `invalidate(prefix)` drops stale keys after mutations. Used for reference data: work-queue counts (shared by the header and the dashboard tabs), portfolio goals, news.
+- `ApiCache.get(key, request, ttl)`: concurrent and repeated callers within the TTL share one request (`shareReplay({ bufferSize: 1, refCount: false })`). Failures are removed from the cache (only that entry, never a newer one for the same key), so the next call retries. `invalidate(prefix)` drops stale keys after mutations. Used for reference data: work-queue counts (shared by the header and the dashboard tabs), portfolio goals, news, and the account detail (both account resolvers).
+- `ApiCache.watch(key, request, ttl)`: `get()` that emits again after every matching `invalidate()`. The header's open-task count and the dashboard tab badges watch `CACHE_KEYS.workQueueCounts` (`core/api/cache-keys.ts`), and a successful status change invalidates it, so both refresh without knowing about each other.
 - `toLoadable(request$)` turns a request into `loading → success | error` values that never error, so read-only widgets render all three states from one signal.
 
 ### Notifications and unexpected errors (`core/notifications`, `core/errors`)

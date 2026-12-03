@@ -82,9 +82,26 @@ describe('mock API', () => {
     );
   });
 
-  it('returns work queue counters matching the mockup tabs', async () => {
+  it('counts open work items per queue, matching the mockup tabs', async () => {
     const res = await call('/work-queue/counts');
     assert.deepEqual(await readJson(res), { assigned: 12, pendingReview: 8, referrals: 3 });
+  });
+
+  it('stops counting a work item once it is completed', async () => {
+    const assigned = /** @type {{ id: number; status: string }[]} */ (
+      await readJson(call('/work-queue?queue=assigned'))
+    );
+    const open = assigned.find((item) => item.status !== 'Completed');
+    assert.ok(open);
+    await call(`/work-queue/${open.id}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ status: 'Completed' }),
+    });
+
+    const counts = /** @type {{ assigned: number }} */ (await readJson(call('/work-queue/counts')));
+    assert.equal(counts.assigned, 11);
+    await call('/__reset', { method: 'POST' });
   });
 
   it('checks policy number uniqueness, ignoring the policy being edited', async () => {

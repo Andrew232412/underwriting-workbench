@@ -47,11 +47,11 @@ Defaults are left out of the URL; invalid values (hand-edited links) fall back t
 
 ### Stores (provided by the page, destroyed with it)
 
-| Store               | State                                 | Notes                                                                                                                                               |
-| ------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AccountsListStore` | query, rows, total + request status   | `groups`, `activeFilterCount`, `hasCriteria` are computed; grouping sorts by the group field on the server first, then groups consecutive rows      |
-| `WorkQueueStore`    | queue, items, counts + request status | counts come through `ApiCache` and are shared with the header greeting; "Mark as completed" is optimistic with `mergeMap` and rolls back on failure |
-| `InsightsStore`     | goals and news as `Loadable` values   | progress percentages and the loss-ratio delta are computed                                                                                          |
+| Store               | State                                 | Notes                                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AccountsListStore` | query, rows, total + request status   | `groups`, `activeFilterCount`, `hasCriteria` are computed; grouping sorts by the group field on the server first, then groups consecutive rows                                                                                                           |
+| `WorkQueueStore`    | queue, items, counts + request status | counts are open items per queue, watched through `ApiCache` together with the header greeting; "Mark as completed" is optimistic with `mergeMap`, rolls back on failure, and on success invalidates the counts so the badge and the greeting drop by one |
+| `InsightsStore`     | goals and news as `Loadable` values   | progress percentages and the loss-ratio delta are computed                                                                                                                                                                                               |
 
 ### Widgets
 
@@ -84,9 +84,10 @@ Defaults are left out of the URL; invalid values (hand-edited links) fall back t
 2. Type in the table search: the URL updates after a pause; Back doesn't step through every keystroke.
 3. Avatar menu → Simulate API errors, then a work item's ⋮ → Mark as completed: the status flips, then reverts with an error toast.
 4. Switch to Viewer: write quick actions, "+ New" and "Mark as completed" disappear.
-5. 1440 px wide: queue, goals and quick actions share the first row as in the mockup, and every queue column, row menu included, is visible.
-6. 1366 or 1024 px wide: the queue spans the width, the three small widgets share the next rows, the accounts table scrolls horizontally.
-7. 768 px wide: no horizontal page scrollbar; the queue and accounts tables scroll inside their cards.
+5. As underwriter, mark an open task completed: "You have 12 open tasks" and _Assigned to me (12)_ both become 11. Avatar menu → Reset demo data restores 12.
+6. 1440 px wide: queue, goals and quick actions share the first row as in the mockup, and every queue column, row menu included, is visible.
+7. 1366 or 1024 px wide: the queue spans the width, the three small widgets share the next rows, the accounts table scrolls horizontally.
+8. 768 px wide: no horizontal page scrollbar; the queue and accounts tables scroll inside their cards.
 
 ## Gotchas
 
