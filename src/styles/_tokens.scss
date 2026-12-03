@@ -1,0 +1,97 @@
+// Design tokens, taken from the SVG mockups. Components use these custom properties only,
+// never raw colour values. Where a mockup colour fails WCAG AA it is adjusted here and the
+// change is listed in docs/wiki/ui-foundations.md.
+
+:root {
+  color-scheme: dark;
+
+  // Surfaces
+  --color-bg: #121622;
+  --color-bg-deep: #0c0f17;
+  --color-surface: #1e2233;
+  --color-surface-alt: #232838;
+  --color-surface-raised: #252a3d;
+  --color-border: #293245;
+  --color-border-strong: #313b54;
+  --color-glow: #5a89d7;
+
+  // Text
+  --color-text: #e5e7eb;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #9a9caa; // mockup #8a8b98 is 4.2:1 on raised surfaces
+  --color-text-placeholder: #8792a6; // mockup #596275 is 2.3:1
+  --color-text-on-accent: #ffffff;
+  --color-text-on-light: #121622;
+
+  // Accent and status
+  --color-primary: #3b82f6; // borders, outlines, chart fills (non-text, >= 3:1)
+  --color-primary-fill: #2563eb; // filled buttons: white text needs 4.5:1, #3b82f6 gives 3.7:1
+  --color-primary-text: #5b95f7; // links and blue text on cards: #3b82f6 gives 4.3:1
+  --color-primary-deep: #1e40af;
+  --color-success: #3bb979;
+  --color-warning: #fdd261;
+  --color-danger: #b93b3b;
+  --color-danger-text: #f87171; // red text on cards: #b93b3b gives 2.8:1
+  --color-info: #5a89d7;
+  --color-accent-purple: #6a3bf6;
+  --color-focus: #60a5fa;
+
+  // Typography
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-2xs: 0.6875rem; // 11
+  --text-xs: 0.75rem; // 12
+  --text-sm: 0.875rem; // 14
+  --text-md: 1rem; // 16
+  --text-lg: 1.125rem; // 18
+  --text-xl: 1.375rem; // 22
+  --text-2xl: 1.625rem; // 26
+  --text-3xl: 2.25rem; // 36
+  --text-display: 3.5rem; // 56
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --leading-tight: 1.2;
+  --leading-normal: 1.45;
+
+  // Spacing (4 px grid)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  // Shape
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.875rem;
+  --radius-pill: 999px;
+
+  // Layout
+  --page-max-width: 103.25rem; // 1652 px content width of the 1920 px mockup
+  --page-gutter: clamp(1rem, 4vw, 8.5rem);
+  --header-height: 6rem;
+
+  // Motion
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  // Elevation
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-overlay: 100;
+  --z-toast: 200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

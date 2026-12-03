@@ -1,0 +1,87 @@
+// Button styles shared by every feature. Use on native <button> or <a> elements:
+// <button type="button" class="btn btn--primary">New</button>
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.btn--primary {
+  background: var(--color-primary-fill);
+  color: var(--color-text-on-accent);
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-deep);
+  }
+}
+
+.btn--outline {
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+
+  &:hover:not(:disabled) {
+    background: rgb(59 130 246 / 12%);
+  }
+}
+
+.btn--success {
+  background: var(--color-success);
+  color: var(--color-text-on-light);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+
+.btn--ghost {
+  color: var(--color-text);
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-raised);
+  }
+}
+
+// Square or round icon-only button. Always give it an aria-label.
+.btn--icon {
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-raised);
+  }
+}
+
+.btn--lg {
+  min-height: 2.75rem;
+  padding-inline: var(--space-8);
+  font-size: var(--text-lg);
+}
