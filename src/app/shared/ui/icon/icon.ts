@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-/** Symbols available in public/icons/sprite.svg (extracted from the design mockups). */
+/** Symbols in public/icons/sprite.svg: icons from the design mockups, then UI glyphs (chevrons, close, menu, sort). */
 export type IconName =
   | 'home'
   | 'database'
@@ -22,7 +22,16 @@ export type IconName =
   | 'umbrella'
   | 'rocket'
   | 'arrow-up-circle'
-  | 'arrow-down-circle';
+  | 'arrow-down-circle'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'chevron-down'
+  | 'x'
+  | 'dots-vertical'
+  | 'check'
+  | 'plus'
+  | 'arrow-up'
+  | 'arrow-down';
 
 const SPRITE_URL = '/icons/sprite.svg';
 

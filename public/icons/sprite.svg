@@ -62,4 +62,14 @@
   <symbol id="arrow-down-circle" viewBox="1183.67 1694.67 28.66 28.66"><path d="M1198 1722.33C1205.36 1722.33 1211.33 1716.36 1211.33 1709C1211.33 1701.64 1205.36 1695.67 1198 1695.67C1190.64 1695.67 1184.67 1701.64 1184.67 1709C1184.67 1716.36 1190.64 1722.33 1198 1722.33Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M1198 1703.67V1714.33M1198 1714.33L1192.67 1709M1198 1714.33L1203.33 1709" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </symbol>
+  <!-- UI glyphs the mockups don't include, drawn on a 24 px grid in the same 2 px stroke style (Lucide shapes, ISC licence). -->
+  <symbol id="chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="dots-vertical" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="19" r="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+  <symbol id="arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
 </svg>

@@ -28,6 +28,7 @@ import {
   policyDatesValidator,
   uniquePolicyNumberValidator,
 } from './policy-validators';
+import { Icon } from '../../../shared/ui/icon/icon';
 
 export interface PolicyFormData {
   /** null to create a new policy. */
@@ -78,7 +79,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
  */
 @Component({
   selector: 'app-policy-form-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [Icon, ReactiveFormsModule],
   templateUrl: './policy-form-dialog.html',
   styleUrl: './policy-form-dialog.scss',
 })

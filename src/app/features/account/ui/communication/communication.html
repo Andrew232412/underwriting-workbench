@@ -123,9 +123,11 @@
           [cdkMenuItemChecked]="filter().status === option.value"
           (cdkMenuItemTriggered)="filterChange.emit({ status: option.value })"
         >
-          <span class="menu__check" aria-hidden="true">{{
-            filter().status === option.value ? '●' : ''
-          }}</span>
+          <span class="menu__check" aria-hidden="true">
+            @if (filter().status === option.value) {
+              <app-icon name="check" [size]="16" />
+            }
+          </span>
           {{ option.label }}
         </button>
       }
@@ -144,9 +146,11 @@
           [cdkMenuItemChecked]="filter().group === option.value"
           (cdkMenuItemTriggered)="filterChange.emit({ group: option.value })"
         >
-          <span class="menu__check" aria-hidden="true">{{
-            filter().group === option.value ? '●' : ''
-          }}</span>
+          <span class="menu__check" aria-hidden="true">
+            @if (filter().group === option.value) {
+              <app-icon name="check" [size]="16" />
+            }
+          </span>
           {{ option.label }}
         </button>
       }

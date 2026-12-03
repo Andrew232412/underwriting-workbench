@@ -2,7 +2,7 @@
   <header class="policy-form__header">
     <h2 id="policy-form-title" class="policy-form__title">{{ title }}</h2>
     <button type="button" class="btn btn--icon" aria-label="Close" (click)="cancel()">
-      <span aria-hidden="true">×</span>
+      <app-icon name="x" [size]="20" />
     </button>
   </header>
 
@@ -39,29 +39,35 @@
       <label class="field__label" for="lineOfBusiness">
         Line of business <span class="field__required" aria-hidden="true">*</span>
       </label>
-      <select
-        id="lineOfBusiness"
-        class="field__control"
-        formControlName="lineOfBusiness"
-        required
-        [attr.aria-invalid]="!!errorFor('lineOfBusiness')"
-        aria-describedby="lineOfBusiness-error"
-      >
-        <option value="" disabled>Choose a line</option>
-        @for (line of lines; track line) {
-          <option [value]="line">{{ line }}</option>
-        }
-      </select>
+      <div class="field__select">
+        <select
+          id="lineOfBusiness"
+          class="field__control"
+          formControlName="lineOfBusiness"
+          required
+          [attr.aria-invalid]="!!errorFor('lineOfBusiness')"
+          aria-describedby="lineOfBusiness-error"
+        >
+          <option value="" disabled>Choose a line</option>
+          @for (line of lines; track line) {
+            <option [value]="line">{{ line }}</option>
+          }
+        </select>
+        <app-icon name="chevron-down" [size]="16" />
+      </div>
       <p id="lineOfBusiness-error" class="field__error">{{ errorFor('lineOfBusiness') }}</p>
     </div>
 
     <div class="field">
       <label class="field__label" for="status">Status</label>
-      <select id="status" class="field__control" formControlName="status">
-        @for (status of statuses; track status) {
-          <option [value]="status">{{ status }}</option>
-        }
-      </select>
+      <div class="field__select">
+        <select id="status" class="field__control" formControlName="status">
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+        <app-icon name="chevron-down" [size]="16" />
+      </div>
     </div>
 
     <fieldset class="policy-form__dates" aria-describedby="dates-error">

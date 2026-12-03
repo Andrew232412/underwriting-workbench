@@ -22,7 +22,7 @@
     </button>
     @if (canEdit()) {
       <a class="btn btn--primary toolbar__button toolbar__new" routerLink="policies/new">
-        <span aria-hidden="true">+</span> New policy
+        <app-icon name="plus" [size]="16" /> New policy
       </a>
     }
   </div>
@@ -137,7 +137,7 @@
                             'Actions for ' + policy.lineOfBusiness + ' ' + policy.policyNumber
                           "
                         >
-                          <span aria-hidden="true">⋮</span>
+                          <app-icon name="dots-vertical" [size]="18" />
                         </button>
                       }
                     </td>
@@ -197,9 +197,11 @@
           [cdkMenuItemChecked]="filter().status === option.value"
           (cdkMenuItemTriggered)="filterChange.emit({ status: option.value })"
         >
-          <span class="menu__check" aria-hidden="true">{{
-            filter().status === option.value ? '●' : ''
-          }}</span>
+          <span class="menu__check" aria-hidden="true">
+            @if (filter().status === option.value) {
+              <app-icon name="check" [size]="16" />
+            }
+          </span>
           {{ option.label }}
         </button>
       }
@@ -218,9 +220,11 @@
           [cdkMenuItemChecked]="filter().group === option.value"
           (cdkMenuItemTriggered)="filterChange.emit({ group: option.value })"
         >
-          <span class="menu__check" aria-hidden="true">{{
-            filter().group === option.value ? '●' : ''
-          }}</span>
+          <span class="menu__check" aria-hidden="true">
+            @if (filter().group === option.value) {
+              <app-icon name="check" [size]="16" />
+            }
+          </span>
           {{ option.label }}
         </button>
       }

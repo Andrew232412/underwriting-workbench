@@ -1,8 +1,11 @@
 // Form fields and the CDK dialog container. Dialogs render in the overlay container, so their
 // frame is styled here; the content component styles its own layout.
 
+// align-content: start keeps the control at its own height when a neighbour in the same grid row
+// is taller (a hint or an error under it); without it the grid tracks stretch the control.
 .field {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
 }
 
@@ -18,7 +21,7 @@
 
 .field__control {
   width: 100%;
-  min-height: 2.5rem;
+  height: 2.5rem;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
@@ -37,8 +40,29 @@
 }
 
 textarea.field__control {
+  height: auto;
   min-height: 6rem;
   resize: vertical;
+}
+
+// Native selects draw their arrow flush with the border and differently in every browser:
+// hide it and draw the sprite chevron with the same inner padding as the text.
+.field__select {
+  position: relative;
+
+  .field__control {
+    padding-inline-end: var(--space-10);
+    appearance: none;
+  }
+
+  .icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--space-3);
+    color: var(--color-text-muted);
+    pointer-events: none;
+    translate: 0 -50%;
+  }
 }
 
 .field__hint {

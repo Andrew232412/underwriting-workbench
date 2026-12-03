@@ -12,6 +12,7 @@ import type {
   WorkQueueName,
 } from '../../data-access/models';
 import { WORK_QUEUES, parseQueue } from '../../data-access/work-queue.store';
+import { Icon } from '../../../../shared/ui/icon/icon';
 
 const STATUS_DOT: Readonly<Record<WorkItemStatus, string>> = {
   New: 'status-dot--info',
@@ -22,6 +23,7 @@ const STATUS_DOT: Readonly<Record<WorkItemStatus, string>> = {
 @Component({
   selector: 'app-work-queue',
   imports: [
+    Icon,
     Avatar,
     CdkMenu,
     CdkMenuItem,

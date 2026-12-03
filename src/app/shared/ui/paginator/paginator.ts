@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { Icon } from '../icon/icon';
 
 type PageItem = number | 'gap';
 
@@ -18,6 +19,7 @@ export function pageItems(current: number, totalPages: number): PageItem[] {
 
 @Component({
   selector: 'app-paginator',
+  imports: [Icon],
   template: `
     <nav class="paginator" [attr.aria-label]="label()">
       <p class="paginator__summary" aria-live="polite">
@@ -35,7 +37,7 @@ export function pageItems(current: number, totalPages: number): PageItem[] {
               [disabled]="page() <= 1"
               (click)="pageChange.emit(page() - 1)"
             >
-              ‹
+              <app-icon name="chevron-left" [size]="16" />
             </button>
           </li>
           @for (item of items(); track $index) {
@@ -64,7 +66,7 @@ export function pageItems(current: number, totalPages: number): PageItem[] {
               [disabled]="page() >= totalPages()"
               (click)="pageChange.emit(page() + 1)"
             >
-              ›
+              <app-icon name="chevron-right" [size]="16" />
             </button>
           </li>
         </ul>
@@ -93,6 +95,8 @@ export function pageItems(current: number, totalPages: number): PageItem[] {
     }
 
     .paginator__button {
+      display: inline-grid;
+      place-items: center;
       min-width: 2.25rem;
       height: 2.25rem;
       border: 1px solid var(--color-border-strong);

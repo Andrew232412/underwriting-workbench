@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { type Toast, Toasts } from './toasts';
+import { Icon } from '../../shared/ui/icon/icon';
 
 /**
  * Renders toasts into two live regions that exist from app start (screen readers only announce
@@ -8,7 +9,7 @@ import { type Toast, Toasts } from './toasts';
  */
 @Component({
   selector: 'app-toast-outlet',
-  imports: [NgTemplateOutlet],
+  imports: [Icon, NgTemplateOutlet],
   template: `
     <ng-template #toastTemplate let-toast>
       <div
@@ -27,7 +28,7 @@ import { type Toast, Toasts } from './toasts';
           aria-label="Dismiss notification"
           (click)="toasts.dismiss(toast.id)"
         >
-          <span aria-hidden="true">×</span>
+          <app-icon name="x" [size]="16" />
         </button>
       </div>
     </ng-template>
