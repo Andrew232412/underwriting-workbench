@@ -6,7 +6,10 @@ const apiPort = 3001;
 
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  // One worker: several tests change data on the shared mock API (and reset it first), so running
+  // them in parallel could reset another test's data mid-flight. The suite takes ~15 s anyway.
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI

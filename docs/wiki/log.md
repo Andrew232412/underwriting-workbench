@@ -4,7 +4,7 @@ Newest first. Format: `## [YYYY-MM-DD] <add|update|remove> | <branch> — <summa
 
 ## [2026-12-03] add | feat/forms — policy editor, replies, focus rule for child routes
 
-Updated pages: index, forms (new), decisions/0005-routed-policy-dialog (new), account, core, testing, tooling, ui-foundations, gotchas
+Updated pages: index, forms (new), decisions/0005-routed-policy-dialog (new), account, core, testing (one e2e worker), tooling, ui-foundations, gotchas
 
 ## [2026-12-03] add | feat/account — account page, charts, mock API reset
 

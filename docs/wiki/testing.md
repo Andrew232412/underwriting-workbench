@@ -31,7 +31,7 @@ Three layers. Logic and services get unit tests, interactive components get Test
 - `playwright.config.ts` starts two web servers: the mock API (port 3001, 0–50 ms latency) and the dev server.
 - `e2e/forms.spec.ts`: add a policy end to end (taken number flagged, row and TOTAL (5) appear, axe on the dialog), failed save keeps the dialog and input, viewer blocked from the editor URL, reply marks the message responded.
 - `e2e/account.spec.ts`: navigation from the dashboard, computed totals, optimistic Apply with rollback under simulated errors, viewer role, 404 for unknown accounts, axe including deferred sections.
-- **E2E data**: tests that change data call `POST /api/__reset` first, so reruns against a reused local server behave the same as CI's fresh server.
+- **E2E data**: tests that change data call `POST /api/__reset` first, so reruns against a reused local server behave the same as CI's fresh server. The suite runs on one worker so a reset can never land in the middle of another test.
 - `e2e/dashboard.spec.ts`: filter, sort and reload restore state from the URL; debounced search; queue tabs; viewer role hides write actions; axe on the loaded dashboard.
 - `e2e/smoke.spec.ts` covers the shell: greeting loaded from the API, `aria-current` on the active section, role switching that survives a reload, the 404 page and its title, and an axe scan.
 
