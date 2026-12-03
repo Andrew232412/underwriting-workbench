@@ -40,9 +40,11 @@
           [cdkMenuItemChecked]="session.role() === role"
           (cdkMenuItemTriggered)="selectRole(role)"
         >
-          <span class="menu__check" aria-hidden="true">{{
-            session.role() === role ? '●' : ''
-          }}</span>
+          <span class="menu__check" aria-hidden="true">
+            @if (session.role() === role) {
+              <app-icon name="check" [size]="16" />
+            }
+          </span>
           {{ roleLabels[role] }}
         </button>
       }
@@ -57,10 +59,16 @@
         [cdkMenuItemChecked]="demo.simulateApiErrors()"
         (cdkMenuItemTriggered)="toggleApiErrors()"
       >
-        <span class="menu__check" aria-hidden="true">{{
-          demo.simulateApiErrors() ? '✓' : ''
-        }}</span>
+        <span class="menu__check" aria-hidden="true">
+          @if (demo.simulateApiErrors()) {
+            <app-icon name="check" [size]="16" />
+          }
+        </span>
         Simulate API errors
+      </button>
+      <button type="button" class="menu__item" cdkMenuItem (cdkMenuItemTriggered)="resetDemoData()">
+        <span class="menu__check" aria-hidden="true"></span>
+        Reset demo data
       </button>
     </div>
   </div>

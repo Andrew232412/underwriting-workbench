@@ -1,10 +1,12 @@
 import {
   CdkMenu,
   CdkMenuGroup,
+  CdkMenuItem,
   CdkMenuItemCheckbox,
   CdkMenuItemRadio,
   CdkMenuTrigger,
 } from '@angular/cdk/menu';
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
@@ -13,10 +15,20 @@ import { Session } from '../../auth/session';
 import { DemoSettings } from '../../demo/demo-settings';
 import { Toasts } from '../../notifications/toasts';
 import { HeaderData } from './header-data';
+import { Icon } from '../../../shared/ui/icon/icon';
 
 @Component({
   selector: 'app-header',
-  imports: [Avatar, CdkMenu, CdkMenuGroup, CdkMenuItemCheckbox, CdkMenuItemRadio, CdkMenuTrigger],
+  imports: [
+    Icon,
+    Avatar,
+    CdkMenu,
+    CdkMenuGroup,
+    CdkMenuItem,
+    CdkMenuItemCheckbox,
+    CdkMenuItemRadio,
+    CdkMenuTrigger,
+  ],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
@@ -26,6 +38,7 @@ export class Header {
   protected readonly demo = inject(DemoSettings);
   private readonly toasts = inject(Toasts);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly roles = ROLES;
   protected readonly roleLabels = ROLE_LABELS;
@@ -53,8 +66,17 @@ export class Header {
     );
   }
 
+  /** Results are in My accounts, below the fold on the dashboard: the fragment scrolls there. */
+  /** A full reload drops every cached response and store, so each section shows the seed data. */
+  protected resetDemoData(): void {
+    this.demo.resetData().subscribe(() => this.document.location.reload());
+  }
+
   protected search(term: string): void {
     const q = term.trim();
-    void this.router.navigate(['/dashboard'], { queryParams: { q: q || null } });
+    void this.router.navigate(['/dashboard'], {
+      queryParams: { q: q || null },
+      fragment: 'my-accounts',
+    });
   }
 }

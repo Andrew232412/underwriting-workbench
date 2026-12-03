@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { type Page, expect, test } from '@playwright/test';
 
 /** Scroll through the page so the @defer (on viewport) sections render. */
@@ -69,22 +68,10 @@ test.describe('account page', () => {
     await expect(recommendations.getByRole('button', { name: 'Apply' })).toHaveCount(0);
   });
 
-  test('unknown accounts show the not-found page', async ({ page }) => {
+  test('unknown accounts show the account not-found page', async ({ page }) => {
     await page.goto('/accounts/999');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Account not found' })).toBeVisible();
     await expect(page).toHaveURL(/\/accounts\/999$/);
-  });
-
-  test('has no serious accessibility violations', async ({ page }) => {
-    await page.goto('/accounts/103');
-    await revealDeferredSections(page);
-    await expect(page.getByRole('row', { name: /TOTAL/i })).toBeVisible();
-
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-    expect(
-      blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-    ).toEqual([]);
   });
 });

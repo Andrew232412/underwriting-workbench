@@ -16,6 +16,7 @@ const ROUTES = [
   { path: '/accounts', ready: 'Accounts is coming soon' },
   { path: '/forbidden', ready: 'Access denied' },
   { path: '/does-not-exist', ready: 'Page not found' },
+  { path: '/accounts/999', ready: 'Account not found' },
 ];
 
 /** Scrolls to the bottom so every `@defer (on viewport)` block renders, then back to the top. */

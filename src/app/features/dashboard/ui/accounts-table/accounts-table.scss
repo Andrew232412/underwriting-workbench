@@ -3,6 +3,11 @@
   min-width: 0;
 }
 
+// Header search and paging scroll here; keep a gap above the card.
+.accounts {
+  scroll-margin-block-start: var(--space-6);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -15,8 +20,10 @@
   margin: 0 var(--space-3) 0 0;
 }
 
+// A small basis keeps the toolbar on one line at 1024 px; the search grows back to 16rem.
 .toolbar__search {
-  flex: 0 1 16rem;
+  flex: 1 1 10rem;
+  max-width: 16rem;
 
   input {
     width: 100%;

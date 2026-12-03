@@ -6,7 +6,7 @@ import {
   CdkMenuTrigger,
 } from '@angular/cdk/menu';
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, type ElementRef, computed, input, output, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, map } from 'rxjs';
@@ -26,6 +26,7 @@ import {
   nextSort,
 } from '../../data-access/accounts-query';
 import type { AccountRow, AccountStatus } from '../../data-access/models';
+import { Icon } from '../../../../shared/ui/icon/icon';
 
 export interface AccountsQueryChange {
   readonly patch: Partial<AccountsQuery>;
@@ -81,6 +82,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 @Component({
   selector: 'app-accounts-table',
   imports: [
+    Icon,
     CdkMenu,
     CdkMenuGroup,
     CdkMenuItem,
@@ -128,7 +130,9 @@ export class AccountsTable {
   protected readonly sortLabel = computed(() => {
     const sort = this.query().sort;
     const option = SORT_OPTIONS.find((o) => o.field === sort?.field);
-    return option && sort ? `${option.label} ${sort.direction === 'asc' ? '↑' : '↓'}` : null;
+    return option && sort
+      ? `${option.label}, ${sort.direction === 'asc' ? 'ascending' : 'descending'}`
+      : null;
   });
   protected readonly groupLabel = computed(
     () =>
@@ -136,6 +140,7 @@ export class AccountsTable {
   );
 
   private readonly searchTerms = new Subject<string>();
+  private readonly section = viewChild.required<ElementRef<HTMLElement>>('section');
 
   constructor() {
     // Debounced so the URL (and the request) changes once the user pauses typing.
@@ -157,6 +162,20 @@ export class AccountsTable {
 
   protected change(patch: Partial<AccountsQuery>): void {
     this.queryChange.emit({ patch });
+  }
+
+  /**
+   * Paging keeps the scroll position, like every query change. The paginator sits under the
+   * table, so if the table's top has scrolled out of view, bring it back: the new page is read
+   * from its first row.
+   */
+  protected goToPage(page: number): void {
+    const section = this.section().nativeElement;
+    if (section.getBoundingClientRect().top < 0) {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      section.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' });
+    }
+    this.change({ page });
   }
 
   protected sortBy(field: SortField): void {
