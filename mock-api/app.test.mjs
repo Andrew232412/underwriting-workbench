@@ -123,6 +123,13 @@ describe('mock API', () => {
     );
   });
 
+  it('resets the data to the seed', async () => {
+    await postPolicy({ ...validPolicy, policyNumber: '31000009' });
+    assert.equal((await fetch(`${baseUrl}/__reset`, { method: 'POST' })).status, 204);
+    const res = await call('/policies/check-unique?policyNumber=31000009');
+    assert.equal(/** @type {{ unique: boolean }} */ (await readJson(res)).unique, true);
+  });
+
   it('fails on demand through X-Mock-Fail', async () => {
     assert.equal(
       (await call('/accounts/103', { headers: { 'x-mock-fail': 'writes' } })).status,

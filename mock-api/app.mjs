@@ -25,12 +25,19 @@ export const API_PREFIX = '/api';
  */
 export function createMockApi(options = {}) {
   const app = jsonServer.create();
-  const router = jsonServer.router(structuredClone(options.data ?? /** @type {Database} */ (seed)));
+  const initialData = options.data ?? /** @type {Database} */ (seed);
+  const router = jsonServer.router(structuredClone(initialData));
   const getDb = () => /** @type {Database} */ (router.db.getState());
 
   app.disable('x-powered-by');
   app.get(`${API_PREFIX}/health`, (_req, res) => {
     res.json({ status: 'ok' });
+  });
+  // Restores the seed: e2e tests call it before they change data, and it doubles as
+  // "reset demo data" on the hosted demo. Unauthenticated on purpose; it only touches mock data.
+  app.post(`${API_PREFIX}/__reset`, (_req, res) => {
+    router.db.setState(structuredClone(initialData));
+    res.status(204).end();
   });
 
   app.use(
