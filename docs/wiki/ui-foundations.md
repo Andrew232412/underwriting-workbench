@@ -55,6 +55,10 @@ The icons were cut out of the mockup SVG by bounding box and assembled into `pub
 
 `shared/charts`: `Sparkline` (pure geometry in `sparkline-geometry.ts`, SVG path with non-scaling stroke, one `role="img"` listing every value) and `MeterBar` (0–100 bar, hidden from assistive technology because the value is always printed beside it). Dashboard gauges live in the dashboard feature. No chart library: the charts in the mockups are simple, and own SVG keeps them themeable and accessible.
 
+### Forms and dialogs
+
+`src/styles/_forms.scss`: `.field`, `.field__label|control|hint|error|required`, `.form-banner` (focusable alert), `.spinner`, and the CDK dialog container and backdrop (dialogs render in the overlay, outside component views). Invalid controls are marked with `aria-invalid="true"`, which the styles key off.
+
 ### Buttons and menus
 
 - `.btn` with `--primary`, `--outline`, `--success`, `--ghost`, `--icon` and `--lg` modifiers on native `<button>` or `<a>` (`src/styles/_buttons.scss`).

@@ -66,6 +66,7 @@ Vercel's Git integration builds every push: `main` goes to production, PRs get p
 
 - **Exact versions and a 7-day minimum release age** limit supply-chain risk and keep installs reproducible. This is why Angular is on 22.3.0 rather than the newest patch.
 - **`overrides` pins `playwright-core`** to the version `@playwright/test` uses. `@axe-core/playwright` otherwise pulls a newer copy, which duplicates the package, breaks the `Page` types and violates the 7-day rule.
+- **`@typescript-eslint/unbound-method` ignores static methods**, so `Validators.required` and friends can be passed as references.
 - **Component style budget is 6 kB (warning) / 10 kB (error)** instead of the CLI's 4/8 kB: the account page's decision-support component holds a lot of layout. The initial bundle budget is unchanged.
 - **npm install scripts are denied** (`package.json#allowScripts`) for packages that work without them (esbuild ships prebuilt binaries).
 - **Scripts are TypeScript (`.mts`) run directly by Node 24** (type stripping), so they are type-checked and linted like the app without a build step.

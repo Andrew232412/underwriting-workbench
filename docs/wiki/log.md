@@ -2,6 +2,10 @@
 
 Newest first. Format: `## [YYYY-MM-DD] <add|update|remove> | <branch> — <summary>`, then the pages touched.
 
+## [2026-12-03] add | feat/forms — policy editor, replies, focus rule for child routes
+
+Updated pages: index, forms (new), decisions/0005-routed-policy-dialog (new), account, core, testing, tooling, ui-foundations, gotchas
+
 ## [2026-12-03] add | feat/account — account page, charts, mock API reset
 
 Updated pages: index, account (new), mock-api, testing, ui-foundations, tooling, gotchas. Architecture page unchanged: app.routes.ts only swapped the accounts placeholder for the feature's lazy routes.

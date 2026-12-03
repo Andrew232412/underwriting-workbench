@@ -93,6 +93,24 @@ Only real problems hit on this project. Each entry: **Mistake**, **Fix**, **Why*
 - **Fix:** call `POST /api/__reset` at the start of tests that change data.
 - **Why:** locally Playwright reuses the running mock API, whose in-memory data keeps earlier changes; CI starts fresh, so it hid the problem.
 
+### `'..'` from a multi-segment route path drops one URL segment
+
+- **Mistake:** closing the editor with `router.navigate(['..'], { relativeTo: route })` from `policies/new`.
+- **Fix:** `router.navigate(['.'], { relativeTo: route.parent })`.
+- **Why:** relative navigation works on URL segments; the user landed on `/accounts/103/policies`, which doesn't exist. Found by the e2e test.
+
+### Async validation doesn't re-render a zoneless template
+
+- **Mistake:** reading `control.pending` / `control.errors` in the template and expecting "Checking…" to disappear.
+- **Fix:** read `toSignal(form.statusChanges)` in the template (the form's `status` signal).
+- **Why:** without zone.js only signals and DOM events schedule change detection; an HTTP-backed validator finishing is neither.
+
+### Playwright `getByLabel(/^…/)` can miss labels
+
+- **Mistake:** `getByLabel(/^Renewal premium/)` matched nothing.
+- **Fix:** use a string (`getByLabel('Renewal premium')`), which matches normalised text.
+- **Why:** the label's raw text starts with the template's line break, so an anchored regex fails.
+
 ### Moving focus on every NavigationEnd breaks filter inputs
 
 - **Mistake:** focusing `<main>` on each `NavigationEnd` for screen-reader users.

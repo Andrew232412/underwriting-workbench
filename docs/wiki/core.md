@@ -55,7 +55,7 @@ flowchart LR
 ### Shell (`core/layout`, `core/pages`)
 
 - `Shell`: skip link → navigation progress bar → header → main navigation → `<main id="main" tabindex="-1">` → toasts.
-- After a page change, focus moves to `<main>`. Query-only navigations (filters, sorting, pagination) keep focus where it is, otherwise typing in a filter box would lose focus on every keystroke.
+- After a page change, focus moves to `<main>`. Query-only navigations (filters, sorting, pagination) keep focus where it is, otherwise typing in a filter box would lose focus on every keystroke. So do moves between a page and its child routes (`isSamePage`), so a routed dialog can return focus to the control that opened it.
 - `Header`: greeting from `HeaderData` (`/api/profile` + `/api/work-queue/counts`; falls back to "Welcome!"), global search that routes to `/dashboard?q=`, avatar menu (CDK Menu) with the role radio group and the demo checkbox.
 - `MainNav`: pill links with `aria-current="page"`. When the pills overflow, the list scrolls and the arrow buttons from the mockup appear; the active pill is scrolled into view.
 - `NavigationProgress`: a top bar for navigations slower than 150 ms (lazy chunks, resolvers).
