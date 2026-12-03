@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:watch": "ng test",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "docs:check": "node scripts/docs-check.mts"
   },
   "private": true,
   "packageManager": "npm@11.21.3",

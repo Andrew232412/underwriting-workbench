@@ -1,58 +1,109 @@
-You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
+# Underwriting Workbench: agent guide
 
-## TypeScript Best Practices
+Read this file first, then the wiki: **`docs/wiki/index.md`** (one line per page). Open only the pages for the area you are changing.
 
-- Use strict type checking
-- Prefer type inference when the type is obvious
-- Avoid the `any` type; use `unknown` when type is uncertain
+- **Code wins.** If the wiki contradicts the source, trust the code and fix the wiki in the same change.
+- **Docs ship with code.** Update the affected wiki pages in the same PR and add an entry to `docs/wiki/log.md`. Run `/update-wiki` before opening a PR.
+- `npm run docs:check` runs in CI and in a pre-commit hook for Claude Code (`.claude/settings.json`). It fails when a page points to a missing file, a page is not in the index, or documented code changed while neither its page nor `log.md` did.
 
-## Angular Best Practices
+## Project
 
-- Always use standalone components over NgModules
-- Must NOT set `standalone: true` inside Angular decorators. It's the default in Angular v20+.
-- Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly. `OnPush` is the default in Angular v22+.
-- Use signals for state management
-- Implement lazy loading for feature routes
-- Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
-- Use `NgOptimizedImage` for all static images.
-  - `NgOptimizedImage` does not work for inline base64 images.
+Angular test assignment: an insurance underwriting workbench with two screens (Dashboard and Account) built from SVG mockups, running against a json-server mock API. The requirement-to-code map lives in `README.md`.
 
-## Accessibility Requirements
+Stack: Angular 22.3 (standalone, zoneless, OnPush by default), NgRx SignalStore, RxJS 7, Angular CDK + Angular Aria, SCSS, Vitest + Angular Testing Library, Playwright + axe. Node 24, TypeScript 6.0.
 
-- It MUST pass all AXE checks.
-- It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+| Command                           | What it does                      |
+| --------------------------------- | --------------------------------- |
+| `npm start`                       | dev server on :4200               |
+| `npm test` / `npm run test:watch` | unit tests (Vitest)               |
+| `npm run e2e`                     | Playwright tests (starts the app) |
+| `npm run lint` / `npm run format` | ESLint / Prettier                 |
+| `npm run docs:check`              | wiki consistency check            |
 
-## Components
+## Workflow
 
-- Keep components small and focused on a single responsibility
-- Use `input()` and `output()` functions instead of decorators
-- Use `model()` for two-way bound properties with `[(prop)]` syntax instead of pairing `input()` with `output()`
-- Use `computed()` for derived state
-- Use `linkedSignal()` for state derived from multiple reactive sources that must stay synchronized
-- Prefer inline templates for small components
-- Prefer Signal Forms (`@angular/forms/signals`) for new forms. They are stable in Angular v22+ and provide signal-based state, type-safe field access, and schema-based validation
-- When not using Signal Forms, prefer Reactive forms instead of Template-driven ones
-- Do NOT use `ngClass`, use `class` bindings instead
-- Do NOT use `ngStyle`, use `style` bindings instead
-- Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
-- When using external templates/styles, use paths relative to the component TS file.
+1. **Plan before code** for anything larger than a one-file change. Name the alternatives you rejected and why; that reasoning goes into the PR description or an ADR in `docs/wiki/decisions/`.
+2. **Small steps.** One logical change per commit, Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `ci:`, `build:`).
+3. **Verify before calling it done:** `npm run lint && npm test && npm run build`. For UI, open the screen in a real browser at 1440 px and 1024 px and walk it with the keyboard only. Ask yourself: would a staff engineer approve this?
+4. Never commit, push or open PRs unless asked. Never bypass hooks (`--no-verify`).
 
-## State Management
+## Architecture
 
-- Use signals for local component state
-- Use `computed()` for derived state
-- Keep state transformations pure and predictable
-- Do NOT use `mutate` on signals, use `update` or `set` instead
+Enforced by ESLint (`boundaries/dependencies` in `eslint.config.js`). Details: `docs/wiki/architecture.md`.
 
-## Templates
+```
+src/app/
+  core/               app-wide singletons: http, auth/session, errors, notifications, layout shell
+  shared/             presentational components, charts, pipes, pure utils (no app state)
+  features/<name>/
+    data-access/      API services + store
+    ui/               presentational components (inputs/outputs only)
+    <name>.page.ts    container that wires the store to the ui
+    <name>.routes.ts  lazy routes, guards, resolvers
+  app.ts, app.config.ts, app.routes.ts   composition root
+```
 
-- Keep templates simple and avoid complex logic
-- Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
-- Use the async pipe to handle observables
-- Do not assume globals like (`new Date()`) are available.
+- A feature never imports another feature. `shared` never imports `core` or `features`.
+- Feature stores are provided in the page component's `providers`, never in root.
 
-## Services
+## Angular rules
 
-- Design services around a single responsibility
-- Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
-- Use the `inject()` function instead of constructor injection
+Based on the `ng new --ai-config` guidance, adjusted for this project.
+
+- Standalone only. Do not set `standalone: true` or `changeDetection` (OnPush is the default in v22).
+- `input()` / `output()` / `model()`; `computed()` for derived state; `linkedSignal()` only when derived state must also be writable.
+- `inject()` instead of constructor injection. Root singletons use `@Service()`.
+- `host: {}` instead of `@HostBinding` / `@HostListener`. `[class.x]` / `[style.x]` instead of `ngClass` / `ngStyle`. Never import `CommonModule`.
+- Native control flow. Every `@for` tracks a stable id (`track item.id`), never `$index` for entity lists.
+- **Forms: typed Reactive Forms (`NonNullableFormBuilder`).** The assignment requires them, so do not use Signal Forms here even though the generic Angular guidance prefers them.
+- No experimental or developer-preview APIs (lint enforces this).
+
+```ts
+// ✅ Derived state is computed
+readonly total = computed(() => this.policies().reduce((sum, p) => sum + p.premium, 0));
+
+// ❌ Derived state copied by hand
+effect(() => this.total.set(this.policies().reduce((sum, p) => sum + p.premium, 0)));
+```
+
+```ts
+// ✅ Async work lives in the store (rxMethod + switchMap); components read signals
+readonly accounts = this.store.accounts;
+
+// ❌ Subscribing in a component and copying into a field
+this.api.list().subscribe((rows) => (this.rows = rows));
+```
+
+## Data and state
+
+- The **URL is the source of truth** for list query state (filters, sort, page, active tab). Change it by navigating; the store derives the query from the query params.
+- API services map DTOs to domain models. Components never see DTOs.
+- "Last request wins": `switchMap` inside `rxMethod`. Reference data is cached with `shareReplay` + TTL and invalidated after mutations.
+- Errors: an interceptor maps `HttpErrorResponse` to an `AppError` and shows a toast. Requests that show their error inline (form submit, async validators) set the `SKIP_ERROR_TOAST` HttpContext token.
+- No hardcoded data arrays in components. All data comes from the mock API.
+
+## UI, styling, accessibility
+
+- Components use design tokens (CSS custom properties), never raw hex values.
+- Everything must pass axe and WCAG AA: contrast, visible `:focus-visible`, an `aria-label` on every icon-only button, native `<button>` / `<a>` for interactive elements, focus returned after dialogs close.
+- Charts are SVG components in `shared/charts` with `role="img"` and a text `aria-label`.
+
+## Testing
+
+- Unit: Vitest + `@testing-library/angular/zoneless` (the app is zoneless). Query by role or label, not CSS selectors. `HttpTestingController` for HTTP; `vi.useFakeTimers()` for debounce.
+- Test what can break: pure logic, stores, interceptors, guards, validators, key interactions. No snapshot tests.
+- E2E: Playwright happy paths with an axe check, in `e2e/`.
+
+## Dependencies
+
+- Exact versions only (`.npmrc` has `save-exact=true`). Do not add a release younger than 7 days.
+- Ask before adding any new dependency.
+- TypeScript stays on 6.0.x: npm `latest` is 7.x, which Angular 22.3 does not support.
+- npm install scripts are denied in `package.json#allowScripts`; approve one only if a package fails without it.
+
+## Don'ts
+
+- Don't use `any`; use `unknown` and narrow.
+- Don't disable a lint rule inline without a comment explaining why.
+- Don't "fix" deliberate decisions recorded in `docs/wiki/gotchas.md` or `docs/wiki/decisions/`.
+- Don't write anything but English in code, comments, commits and docs (assignment rule).

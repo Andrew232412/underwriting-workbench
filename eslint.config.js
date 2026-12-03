@@ -57,7 +57,7 @@ const layerBoundaries = {
 module.exports = defineConfig([
   globalIgnores(['dist/', 'coverage/', '.angular/', 'playwright-report/', 'test-results/']),
   {
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.mts'],
     extends: [
       eslint.configs.recommended,
       tseslint.configs.recommendedTypeChecked,

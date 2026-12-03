@@ -81,6 +81,7 @@
               "src/**/*.ts",
               "src/**/*.html",
               "e2e/**/*.ts",
+              "scripts/**/*.mts",
               "playwright.config.ts"
             ]
           }

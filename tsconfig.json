@@ -34,6 +34,9 @@
     },
     {
       "path": "./e2e/tsconfig.json"
+    },
+    {
+      "path": "./scripts/tsconfig.json"
     }
   ]
 }
