@@ -123,17 +123,19 @@
   line-height: 1;
 }
 
+// Rows share the list's columns (subgrid), so the bars line up whatever the label width.
 .position {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: minmax(5rem, 1fr) auto auto;
+  gap: var(--space-1) var(--space-2);
   margin: 0;
 }
 
 .position__row {
   display: grid;
-  grid-template-columns: minmax(5rem, 1fr) auto auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-2);
   font-size: var(--text-lg);
 
   dd {

@@ -77,7 +77,10 @@ import type { Account } from '../data-access/models';
       gap: var(--space-4);
     }
 
+    // Each card is a size container: the large figures scale with the card, so they keep the
+    // mockup size on wide screens and stop wrapping when four cards share a 1440 px row.
     .metric {
+      container-type: inline-size;
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
@@ -97,14 +100,14 @@ import type { Account } from '../data-access/models';
     }
 
     .metric__value {
-      font-size: var(--text-display);
+      font-size: clamp(2.25rem, 17.5cqi, var(--text-display));
       font-weight: var(--weight-light);
       line-height: 1.1;
     }
 
     .metric__context {
       color: var(--color-text-subtle);
-      font-size: var(--text-2xl);
+      font-size: clamp(1.125rem, 8cqi, var(--text-2xl));
       font-weight: var(--weight-light);
     }
 
@@ -112,17 +115,20 @@ import type { Account } from '../data-access/models';
       margin-block-start: auto;
     }
 
+    // Rows share the list's columns (subgrid), so every bar has the same length whatever the
+    // label width.
     .exposure {
       display: grid;
-      gap: var(--space-2);
+      grid-template-columns: minmax(6rem, 1fr) auto;
+      gap: var(--space-2) var(--space-4);
       margin: 0;
     }
 
     .exposure__row {
       display: grid;
-      grid-template-columns: minmax(6rem, 1fr) auto;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
       align-items: center;
-      gap: var(--space-4);
       font-size: var(--text-lg);
       white-space: nowrap;
     }
