@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = !!process.env['CI'];
-const port = 4200;
+const appPort = 4200;
+const apiPort = 3001;
 
 export default defineConfig({
   testDir: './e2e',
@@ -12,7 +13,7 @@ export default defineConfig({
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL: `http://localhost:${appPort}`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -22,10 +23,20 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
   ],
-  webServer: {
-    command: `npm start -- --port ${port}`,
-    url: `http://localhost:${port}`,
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // Small latency keeps loading states realistic without slowing the suite down.
+      command: 'npm run start:api',
+      url: `http://localhost:${apiPort}/api/health`,
+      env: { MOCK_API_PORT: String(apiPort), MOCK_LATENCY_MS: '0,50' },
+      reuseExistingServer: !isCI,
+      timeout: 60_000,
+    },
+    {
+      command: `npm start -- --port ${appPort}`,
+      url: `http://localhost:${appPort}`,
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+  ],
 });

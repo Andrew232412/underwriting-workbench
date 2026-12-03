@@ -1,16 +1,9 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { ToastOutlet } from './core/notifications/toast-outlet';
+import { Shell } from './core/layout/shell';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, ToastOutlet],
-  template: `
-    <main id="main">
-      <h1>Underwriting Workbench</h1>
-      <router-outlet />
-    </main>
-    <app-toast-outlet />
-  `,
+  imports: [Shell],
+  template: `<app-shell />`,
 })
 export class App {}

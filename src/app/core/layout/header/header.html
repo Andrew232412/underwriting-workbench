@@ -1,0 +1,67 @@
+<header class="header">
+  <div class="header__inner page-container">
+    <p class="header__greeting" [class.header__greeting--loading]="data.loading()">
+      {{ greeting() }}
+    </p>
+
+    <form
+      class="header__search"
+      role="search"
+      (submit)="$event.preventDefault(); search(query.value)"
+    >
+      <label class="visually-hidden" for="global-search">Search accounts</label>
+      <input
+        id="global-search"
+        name="q"
+        type="search"
+        placeholder="Search"
+        autocomplete="off"
+        #query
+      />
+    </form>
+
+    <button type="button" class="header__avatar-button" [cdkMenuTriggerFor]="userMenu">
+      <app-avatar [name]="userName()" [size]="48" />
+      <!-- Name via hidden text, not aria-label: the visible initials are decorative (WCAG 2.5.3). -->
+      <span class="visually-hidden">Account menu for {{ userName() }}</span>
+    </button>
+  </div>
+</header>
+
+<ng-template #userMenu>
+  <div class="menu" cdkMenu>
+    <p class="menu__label" id="role-group-label">Role</p>
+    <div cdkMenuGroup role="group" aria-labelledby="role-group-label">
+      @for (role of roles; track role) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="session.role() === role"
+          (cdkMenuItemTriggered)="selectRole(role)"
+        >
+          <span class="menu__check" aria-hidden="true">{{
+            session.role() === role ? '●' : ''
+          }}</span>
+          {{ roleLabels[role] }}
+        </button>
+      }
+    </div>
+    <hr class="menu__separator" />
+    <p class="menu__label" id="demo-group-label">Demo</p>
+    <div cdkMenuGroup role="group" aria-labelledby="demo-group-label">
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItemCheckbox
+        [cdkMenuItemChecked]="demo.simulateApiErrors()"
+        (cdkMenuItemTriggered)="toggleApiErrors()"
+      >
+        <span class="menu__check" aria-hidden="true">{{
+          demo.simulateApiErrors() ? '✓' : ''
+        }}</span>
+        Simulate API errors
+      </button>
+    </div>
+  </div>
+</ng-template>
