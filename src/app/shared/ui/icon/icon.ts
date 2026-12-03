@@ -51,6 +51,12 @@ const SPRITE_URL = '/icons/sprite.svg';
       flex-shrink: 0;
       color: inherit;
     }
+
+    // Sprite symbols lost the root fill="none" of their source files; without it, shapes that
+    // only set a stroke would be filled black. Explicit fill attributes still win over this.
+    svg {
+      fill: none;
+    }
   `,
 })
 export class Icon {

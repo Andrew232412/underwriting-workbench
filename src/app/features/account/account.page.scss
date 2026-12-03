@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+section {
+  scroll-margin-block-start: var(--space-6);
+}
+
+.deferred-placeholder {
+  min-height: 24rem;
+}

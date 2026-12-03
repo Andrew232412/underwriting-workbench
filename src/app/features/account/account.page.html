@@ -1,0 +1,70 @@
+@let account = this.account();
+
+<app-account-header [account]="account" />
+
+<section aria-labelledby="metrics-title">
+  <h2 id="metrics-title" class="section-title">Performance Metrics</h2>
+  <app-performance-metrics
+    [account]="account"
+    [exposure]="store.exposure()"
+    [exposureLoading]="store.policiesStatus().status === 'loading'"
+  />
+</section>
+
+<section aria-labelledby="policy-cards-title">
+  <h2 id="policy-cards-title" class="section-title">Policies</h2>
+  <app-policy-cards
+    [policies]="store.policyEntities()"
+    [status]="store.policiesStatus().status"
+    (retry)="store.reloadPolicies()"
+  />
+</section>
+
+<app-status-compliance [account]="account" />
+
+<section id="account-details" aria-labelledby="details-title">
+  <h2 id="details-title" class="section-title">Account Details</h2>
+  <app-decision-support
+    [counts]="account.sectionCounts"
+    [winnability]="store.winnability()"
+    [recommendations]="store.recommendationEntities()"
+    [recommendationsStatus]="store.recommendationsStatus().status"
+    [canApply]="session.can('recommendation:apply')"
+    (apply)="store.applyRecommendation($event)"
+    (retryWinnability)="store.reloadWinnability()"
+    (retryRecommendations)="store.reloadRecommendations()"
+  />
+</section>
+
+<section id="communication" aria-labelledby="communication-title">
+  <h2 id="communication-title" class="section-title">Communication</h2>
+  @defer (on viewport) {
+    <app-communication
+      [groups]="store.messageGroups()"
+      [count]="store.visibleMessageCount()"
+      [filter]="store.messageFilter()"
+      [status]="store.messagesStatus().status"
+      [canReply]="session.can('message:reply')"
+      (filterChange)="store.setMessageFilter($event)"
+      (retry)="store.reloadMessages()"
+    />
+  } @placeholder {
+    <div class="card deferred-placeholder" aria-hidden="true"></div>
+  }
+</section>
+
+<section id="policies-table" aria-labelledby="policies-table-title">
+  <h2 id="policies-table-title" class="section-title">Policies</h2>
+  @defer (on viewport) {
+    <app-policies-table
+      [groups]="store.policyGroups()"
+      [totals]="store.visibleTotals()"
+      [filter]="store.policyFilter()"
+      [status]="store.policiesStatus().status"
+      (filterChange)="store.setPolicyFilter($event)"
+      (retry)="store.reloadPolicies()"
+    />
+  } @placeholder {
+    <div class="card deferred-placeholder" aria-hidden="true"></div>
+  }
+</section>

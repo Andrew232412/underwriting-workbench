@@ -1,0 +1,113 @@
+.communication {
+  border-radius: var(--radius-xl);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-6);
+}
+
+.toolbar__search {
+  flex: 0 1 16rem;
+
+  input {
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+
+    &:focus-visible {
+      border-color: var(--color-primary);
+      outline: none;
+    }
+  }
+}
+
+.toolbar__button {
+  min-width: 6.25rem;
+}
+
+.group-title {
+  margin-block: var(--space-4) var(--space-2);
+  font-size: var(--text-lg);
+}
+
+// Two columns of cards with independent heights, as in the mockup.
+.messages {
+  margin: 0;
+  columns: 2 22rem;
+  column-gap: var(--space-4);
+}
+
+.message {
+  margin-block-end: var(--space-4);
+  padding: var(--space-6);
+  border: 2px solid transparent;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-raised);
+  break-inside: avoid;
+}
+
+.message--new {
+  border-color: var(--color-primary-fill);
+}
+
+.message-skeleton {
+  height: 10rem;
+  margin-block-end: var(--space-4);
+  border-radius: var(--radius-xl);
+}
+
+.message__subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-2xl);
+}
+
+.message__badge {
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.message__badge--responded {
+  background: var(--color-primary-fill);
+  color: var(--color-text-on-accent);
+}
+
+.message__meta {
+  margin-block: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-lg);
+}
+
+.message__body {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+// Already-handled messages show a one-line preview, new ones their opening paragraph.
+.message:not(.message--new) .message__body {
+  -webkit-line-clamp: 1;
+}
+
+.message__attachments {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: rgb(59 185 121 / 25%);
+  font-size: var(--text-md);
+}

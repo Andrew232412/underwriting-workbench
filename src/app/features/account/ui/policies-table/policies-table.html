@@ -1,0 +1,199 @@
+<div class="card policies">
+  <div class="toolbar">
+    <div class="toolbar__search">
+      <label class="visually-hidden" for="policies-search">Search policies</label>
+      <input
+        id="policies-search"
+        type="search"
+        placeholder="Search"
+        autocomplete="off"
+        [value]="filter().q"
+        (input)="onSearch($event)"
+      />
+    </div>
+    <button type="button" class="btn btn--outline toolbar__button" [cdkMenuTriggerFor]="statusMenu">
+      Filter
+      @if (filter().status) {
+        <span class="visually-hidden">, active</span><span aria-hidden="true">(1)</span>
+      }
+    </button>
+    <button type="button" class="btn btn--outline toolbar__button" [cdkMenuTriggerFor]="groupMenu">
+      Group
+    </button>
+  </div>
+
+  @switch (status()) {
+    @case ('loading') {
+      <span class="skeleton table-skeleton" aria-hidden="true"></span>
+    }
+    @case ('error') {
+      <app-state-message
+        kind="error"
+        title="Couldn't load policies"
+        actionLabel="Try again"
+        (action)="retry.emit()"
+      />
+    }
+    @default {
+      @if (totals().count === 0) {
+        <app-state-message
+          title="No policies"
+          [message]="
+            filter().q || filter().status ? 'Nothing matches the current search or filter.' : null
+          "
+          [actionLabel]="filter().q || filter().status ? 'Clear filters' : null"
+          (action)="filterChange.emit({ q: '', status: null })"
+        />
+      } @else {
+        <div class="table-scroll">
+          <table class="data-table policies__table">
+            <caption class="visually-hidden">
+              Policies with expiring and renewal premiums
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Line</th>
+                <th scope="col">Eff. date</th>
+                <th scope="col">Exp. date</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="cell-number">Expiring tech</th>
+                <th scope="col" class="cell-number">Expiring premium</th>
+                <th scope="col" class="cell-number">Renewal to tech</th>
+                <th scope="col" class="cell-number">Renewal tech</th>
+                <th scope="col" class="cell-number">Renewal premium</th>
+                <th scope="col" class="cell-number">Rate change</th>
+                <th scope="col">Loss ratio</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (group of groups(); track group.key) {
+                @if (group.key) {
+                  <tr class="group-row">
+                    <th scope="colgroup" colspan="11">
+                      {{ group.key }} <span class="muted">· {{ group.items.length }}</span>
+                    </th>
+                  </tr>
+                }
+                @for (policy of group.items; track policy.id) {
+                  <tr>
+                    <th scope="row" class="line-cell">
+                      <span
+                        class="line-icon"
+                        [style.background]="style(policy.lineOfBusiness).color"
+                      >
+                        <app-icon [name]="style(policy.lineOfBusiness).icon" [size]="14" />
+                      </span>
+                      <span>
+                        <span class="cell-primary">{{ policy.lineOfBusiness }}</span>
+                        <span class="cell-secondary">{{ policy.policyNumber }}</span>
+                      </span>
+                    </th>
+                    <td>{{ policy.effectiveDate ? (policy.effectiveDate | date) : 'Pending' }}</td>
+                    <td>
+                      {{ policy.expirationDate ? (policy.expirationDate | date) : 'Pending' }}
+                    </td>
+                    <td>
+                      <span class="status-dot" [class]="statusDot[policy.status]">{{
+                        policy.status
+                      }}</span>
+                    </td>
+                    <td class="cell-number">{{ policy.expiringTechnicalPremium | usd }}</td>
+                    <td class="cell-number">{{ policy.expiringPremium | usd }}</td>
+                    <td class="cell-number">{{ policy.renewalToTechnical | usd }}</td>
+                    <td class="cell-number">{{ policy.renewalTechnicalPremium | usd }}</td>
+                    <td class="cell-number policies__renewal">{{ policy.renewalPremium | usd }}</td>
+                    @let change = rateChange(policy);
+                    <td
+                      class="cell-number"
+                      [class.policies__alert]="change !== null && change > rateAlert"
+                    >
+                      {{ change === null ? 'N/A' : (change | percent1) }}
+                    </td>
+                    <td>
+                      @if (policy.lossRatio === null) {
+                        N/A
+                      } @else {
+                        <span class="badge" [class]="'badge--' + toneOf(policy.lossRatio)"
+                          >{{ policy.lossRatio }}%</span
+                        >
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+            <tfoot>
+              @let t = totals();
+              <tr>
+                <th scope="row" colspan="4" class="totals__label">Total ({{ t.count }})</th>
+                <td class="cell-number">{{ t.expiringTechnicalPremium | usd }}</td>
+                <td class="cell-number">{{ t.expiringPremium | usd }}</td>
+                <td class="cell-number">{{ t.renewalToTechnical | usd }}</td>
+                <td class="cell-number">{{ t.renewalTechnicalPremium | usd }}</td>
+                <td class="cell-number">{{ t.renewalPremium | usd }}</td>
+                <td class="cell-number">
+                  {{ t.rateChange === null ? 'N/A' : (t.rateChange | percent1) }}
+                </td>
+                <td>
+                  @if (t.lossRatio !== null) {
+                    <span class="badge" [class]="'badge--' + toneOf(t.lossRatio)">{{
+                      t.lossRatio | percent1
+                    }}</span>
+                  } @else {
+                    N/A
+                  }
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="footnote">
+          Totals cover the rows shown. Total rate change compares renewal and expiring premium of
+          renewing policies; total loss ratio is weighted by expiring premium.
+        </p>
+      }
+    }
+  }
+</div>
+
+<ng-template #statusMenu>
+  <div class="menu" cdkMenu>
+    <div cdkMenuGroup role="group" aria-label="Status">
+      @for (option of statusOptions; track option.label) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="filter().status === option.value"
+          (cdkMenuItemTriggered)="filterChange.emit({ status: option.value })"
+        >
+          <span class="menu__check" aria-hidden="true">{{
+            filter().status === option.value ? '●' : ''
+          }}</span>
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #groupMenu>
+  <div class="menu" cdkMenu>
+    <div cdkMenuGroup role="group" aria-label="Group by">
+      @for (option of groupOptions; track option.label) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="filter().group === option.value"
+          (cdkMenuItemTriggered)="filterChange.emit({ group: option.value })"
+        >
+          <span class="menu__check" aria-hidden="true">{{
+            filter().group === option.value ? '●' : ''
+          }}</span>
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>

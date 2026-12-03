@@ -1,0 +1,181 @@
+<div class="card details" ngTabs>
+  <div class="details__nav">
+    <p class="nav-group" id="decision-group">
+      Decision support <span class="nav-count">{{ counts().decisionSupport }}</span>
+    </p>
+    <ul
+      ngTabList
+      class="nav"
+      orientation="vertical"
+      selectionMode="follow"
+      aria-label="Account details sections"
+      [selectedTab]="selected()"
+      (selectedTabChange)="onSelect($event)"
+    >
+      @for (section of sections; track section.value) {
+        <li
+          ngTab
+          class="nav__tab"
+          [class.nav__tab--group]="section.group !== 'decision'"
+          [value]="section.value"
+        >
+          {{ section.label }}
+          @if (countFor(section); as count) {
+            <span class="nav-count">{{ count }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="details__content">
+    @for (section of sections; track section.value) {
+      <div ngTabPanel [value]="section.value">
+        @if (section.value === selected()) {
+          @if (section.value === 'winnability') {
+            <h3 class="panel-title">Winnability</h3>
+            @switch (winnability().status) {
+              @case ('loading') {
+                <div class="grid-3" aria-hidden="true">
+                  @for (i of [1, 2, 3]; track i) {
+                    <span class="skeleton tile-skeleton"></span>
+                  }
+                </div>
+              }
+              @case ('error') {
+                <app-state-message
+                  kind="error"
+                  title="Couldn't load winnability"
+                  actionLabel="Try again"
+                  (action)="retryWinnability.emit()"
+                />
+              }
+              @case ('success') {
+                @if (data(); as w) {
+                  <div class="grid-3">
+                    <article class="tile">
+                      <h4 class="tile__title">Overall Score</h4>
+                      <p class="score">
+                        <span class="score__value">{{ w.score }}%</span>
+                        <app-winnability-meter [level]="w.level" />
+                      </p>
+                    </article>
+                    <article class="tile">
+                      <h4 class="tile__title">Historical trend</h4>
+                      <app-sparkline [series]="trend()" label="Winnability score trend" unit="%" />
+                    </article>
+                    <article class="tile">
+                      <h4 class="tile__title">Position</h4>
+                      <dl class="position">
+                        <div class="position__row">
+                          <app-meter-bar [value]="w.position.yourScore" />
+                          <dt>Your score:</dt>
+                          <dd>{{ w.position.yourScore }}%</dd>
+                        </div>
+                        <div class="position__row position__row--muted">
+                          <app-meter-bar [value]="w.position.marketAverage" />
+                          <dt>Market Avg:</dt>
+                          <dd>{{ w.position.marketAverage }}%</dd>
+                        </div>
+                        <div class="position__row position__row--muted">
+                          <app-meter-bar [value]="w.position.topCompetitor" />
+                          <dt>Top competitor:</dt>
+                          <dd>{{ w.position.topCompetitor }}%</dd>
+                        </div>
+                      </dl>
+                    </article>
+                  </div>
+
+                  <div class="grid-2">
+                    @for (column of factorColumns(); track column.title) {
+                      <article
+                        class="tile factors"
+                        [class.factors--down]="column.tone === 'warning'"
+                      >
+                        <h4 class="factors__title">
+                          <app-icon [name]="column.icon" [size]="28" />
+                          {{ column.title }}
+                        </h4>
+                        <ol class="factors__list" role="list">
+                          @for (factor of column.items; track factor.id; let i = $index) {
+                            <li class="factor">
+                              <span class="factor__rank" aria-hidden="true">{{ i + 1 }}</span>
+                              <span class="factor__label">{{ factor.label }}</span>
+                              <app-meter-bar
+                                class="factor__bar"
+                                [value]="(factor.impact / maxImpact()) * 100"
+                                [tone]="column.tone"
+                                [track]="false"
+                              />
+                              <span class="factor__impact"
+                                >{{ column.sign }}{{ factor.impact }}%</span
+                              >
+                            </li>
+                          }
+                        </ol>
+                      </article>
+                    }
+                  </div>
+                }
+              }
+            }
+
+            <section class="tile recommendations" aria-labelledby="recommendations-title">
+              <h4 id="recommendations-title" class="recommendations__title">
+                <app-icon name="rocket" [size]="30" />
+                AI-Powered Recommendations
+              </h4>
+              @switch (recommendationsStatus()) {
+                @case ('loading') {
+                  <span class="skeleton tile-skeleton" aria-hidden="true"></span>
+                }
+                @case ('error') {
+                  <app-state-message
+                    kind="error"
+                    title="Couldn't load recommendations"
+                    actionLabel="Try again"
+                    (action)="retryRecommendations.emit()"
+                  />
+                }
+                @default {
+                  <ul class="recommendations__list" role="list">
+                    @for (rec of recommendations(); track rec.id) {
+                      <li class="recommendation">
+                        <div>
+                          <p class="recommendation__title">{{ rec.title }}</p>
+                          <p class="recommendation__text">{{ rec.rationale }}</p>
+                        </div>
+                        @if (rec.status === 'applied') {
+                          <p class="recommendation__applied" role="status">Applied</p>
+                        } @else if (canApply()) {
+                          <button
+                            type="button"
+                            class="btn btn--success btn--lg"
+                            [attr.aria-describedby]="'rec-' + rec.id"
+                            (click)="apply.emit(rec)"
+                          >
+                            Apply
+                          </button>
+                          <span class="visually-hidden" [id]="'rec-' + rec.id">{{
+                            rec.title
+                          }}</span>
+                        }
+                      </li>
+                    } @empty {
+                      <li class="recommendation__text">No recommendations for this account.</li>
+                    }
+                  </ul>
+                }
+              }
+            </section>
+          } @else {
+            <app-state-message
+              [title]="section.label"
+              message="This analysis is outside the current release."
+            />
+          }
+        }
+      </div>
+    }
+  </div>
+</div>

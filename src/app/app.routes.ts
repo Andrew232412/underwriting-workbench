@@ -10,8 +10,10 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
   },
-  // The account feature replaces this placeholder in its own PR.
-  { path: 'accounts', title: 'Accounts', loadComponent: comingSoon, data: { section: 'Accounts' } },
+  {
+    path: 'accounts',
+    loadChildren: () => import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
+  },
   { path: 'brokers', title: 'Brokers', loadComponent: comingSoon, data: { section: 'Brokers' } },
   {
     path: 'submissions',
