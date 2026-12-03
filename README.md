@@ -1,6 +1,6 @@
 # Underwriting Workbench
 
-An Angular implementation of the Dashboard and Account screens from the DICEUS frontend test assignment. The app runs against a json-server mock API with roles, latency and on-demand failures.
+An Angular implementation of the Dashboard and Account screens of an insurance underwriting workbench, built for a frontend test assignment. The app runs against a json-server mock API with roles, latency and on-demand failures.
 
 - **Live demo:** https://underwriting-workbench-roan.vercel.app
 - **Repository:** https://github.com/Andrew232412/underwriting-workbench
@@ -245,19 +245,25 @@ Issues found in the mockups while building them, and what the app does instead:
 
 ## AI tools and where they were used
 
-I used **Claude Code** (Anthropic's coding agent) as a pair programmer throughout:
+I used **Claude Code** (Anthropic's coding agent) as an implementation partner and kept the engineering decisions, the review and the quality bar on my side. Setting up guardrails for the agent was part of the work, because they are what keep AI-written code consistent and reviewable.
 
-- **Planning:** together we read the brief and the SVG mockups and extracted the design tokens and the 21 icons from the SVG source. Before any code, we wrote a plan with options and trade-offs. I approved the plan and the key decisions, which are recorded as ADRs in `docs/wiki/decisions/`.
-- **Implementation:** the agent wrote most of the code, tests and docs, one stage per pull request. I checked each stage in its Vercel preview, asked for changes, and merged it.
-- **Verification:** the agent ran the checks, Playwright scripts that compared screenshots with the mockups, the axe audits and keyboard-only walks.
-- **Repository setup for AI-assisted work:**
-  - `CLAUDE.md` and `AGENTS.md` hold the project rules, and `docs/wiki/` explains how things work and why.
-  - `npm run docs:check` runs in CI and in a commit hook for the agent, and fails when documented code changes without its wiki page.
-  - The Angular CLI MCP server gives agents docs for the installed Angular version.
+**My part:**
 
-  Details: [tooling](docs/wiki/tooling.md#ai-tooling).
+- **Scope and plan:** eight stages, one pull request each, with the trade-offs agreed before any code was written.
+- **Architecture:** `core/shared/features` boundaries enforced by ESLint; page-scoped SignalStores with the URL as the source of truth; the interceptor chain and `ApiCache`; the routed policy dialog; checks by permission instead of role. Each decision and its rejected alternatives is an ADR in `docs/wiki/decisions/`.
+- **UX and accessibility calls:** per-section loading and error states, optimistic updates with rollback, focus management, the contrast fixes and the design feedback above.
+- **Review and QA:** I checked every stage in its Vercel preview before merging it and sent back what I found, for example the scroll position on filter changes and the alignment of form fields.
 
-No design-to-code generators (Figma-to-code, Locofy, Anima) were used. The layout was built by hand from the SVGs.
+**The agent's part:** writing components, stores, the mock API and tests to that plan; extracting the design tokens and icons from the SVG mockups; running screenshot comparisons with the mockups, axe audits and keyboard-only walks; drafting the docs.
+
+**Guardrails:**
+
+- `CLAUDE.md` and `AGENTS.md` hold the project rules; `docs/wiki/` explains how each area works and why.
+- `npm run docs:check` runs in CI and in a commit hook, so documented code can't change without its wiki page.
+- Strict TypeScript, ESLint boundaries, unit, API and e2e tests and axe checks run in CI on every pull request.
+- The Angular CLI MCP server gives the agent the docs for the installed Angular version.
+
+Details: [tooling](docs/wiki/tooling.md#ai-tooling). No design-to-code generators (Figma-to-code, Locofy, Anima) were used; the layout was built from the SVG source.
 
 ## Done, not done, next steps
 
@@ -287,7 +293,7 @@ No design-to-code generators (Figma-to-code, Locofy, Anima) were used. The layou
 
 ## Time spent
 
-About 10 hours on 3 December 2026, from reading the brief to this README. That includes about an hour of planning, reviews of each stage and a break, and is within the suggested 8–12 hour timebox. Claude Code did most of the typing, which is how this scope fit into the time. The git history shows the order of the work, one pull request per stage.
+About 9 hours on 3 December 2026, from reading the brief to this README, within the suggested 8–12 hour timebox. That includes about an hour of planning and a review of each stage in its preview deployment. The AI workflow above is what made this scope fit into the timebox. The git history shows the order of the work, one pull request per stage.
 
 ## Project docs
 
