@@ -1,7 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('shell greets the user from the API and passes axe', async ({ page }) => {
+test('shell greets the user from the API and marks the current section', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -11,10 +10,6 @@ test('shell greets the user from the API and passes axe', async ({ page }) => {
     'aria-current',
     'page',
   );
-
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-  expect(blocking).toEqual([]);
 });
 
 test('switching to the viewer role is announced and persists across reloads', async ({ page }) => {

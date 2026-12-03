@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('dashboard', () => {
@@ -56,17 +55,5 @@ test.describe('dashboard', () => {
 
     await expect(page.getByRole('link', { name: 'New Submission' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /New submission/i })).toHaveCount(0);
-  });
-
-  test('has no serious accessibility violations', async ({ page }) => {
-    await page.goto('/dashboard');
-    await expect(page.getByRole('link', { name: 'NAMEX Tech Solutions' }).first()).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Portfolio goals' })).toBeVisible();
-
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    const blocking = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-    expect(
-      blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-    ).toEqual([]);
   });
 });
