@@ -55,6 +55,20 @@ Only real problems hit on this project. Each entry: **Mistake**, **Fix**, **Why*
 - **Fix:** accounts have `logoUrl: null` and the UI shows initials.
 - **Why:** the image is a Shutterstock preview with the watermark hidden by the circular crop; it is not licensed for use.
 
+## CSS and accessibility
+
+### Visually hidden text made the dashboard 586 px too wide at 768 px
+
+- **Mistake:** `.table-scroll { overflow-x: auto }` without a position. The accounts table has visually hidden cell text (`position: absolute`), and its containing block was outside the scroll container.
+- **Fix:** `position: relative` on every scroll container, so it becomes the containing block and clips that text.
+- **Why:** overflow clips only descendants whose containing block is the scroll container or inside it. The 1 px hidden spans sat at their static position at the far right of the table and stretched the document. The probe that only checked unclipped elements missed them; `scrollWidth` did not.
+
+### axe "incomplete" results are not failures
+
+- **Mistake:** reading "0 violations" as "nothing to fix". `aria-label` on a plain `<span>` with text, for example, is reported as _incomplete_ (needs review), not as a violation.
+- **Fix:** read the incomplete list during audits; the `<span aria-label="not set">` became decorative text plus visually hidden text.
+- **Why:** axe flags as incomplete what it cannot decide automatically. The rest of that list here is expected: glyph-only buttons (⋮, ×, →), nav pills scrolled out of view, `th-has-data-cells` on `rowgroup` headers, and `aria-hidden-focus` on the CDK focus-trap anchors.
+
 ## Angular
 
 ### DatePipe reads date-only strings as local dates

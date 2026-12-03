@@ -20,7 +20,7 @@ The look comes from the SVG mockups and lives in CSS custom properties (`src/sty
 
 ### Tokens
 
-Colours, type scale, spacing (4 px grid), radii, motion and z-index are custom properties on `:root`. `prefers-reduced-motion` zeroes the duration tokens and disables animations globally.
+Colours, type scale, spacing (4 px grid), radii, motion and z-index are custom properties on `:root`. `prefers-reduced-motion` zeroes the duration tokens and disables animations globally, including the router's view-transition cross-fade (its `::view-transition-*` pseudo-elements are not matched by `*`).
 
 ### Contrast adjustments (WCAG AA)
 
@@ -66,11 +66,21 @@ The icons were cut out of the mockup SVG by bounding box and assembled into `pub
 
 ### Accessibility rules applied everywhere
 
-- Landmarks: `banner` (header), `navigation "Main"`, `search`, `main`; a skip link to `#main`.
+- Landmarks: `banner` (header), `navigation "Main"`, one `search` (the header), `main`; a skip link to `#main`. Sections are regions named by their heading, and two regions never share a name ("Policies summary" for the cards, "Policies" for the table).
+- Headings never skip a level. Where a heading's level depends on context, the template picks it (message subjects are `h3`, or `h4` under a group title).
+- Grouped tables put each group in its own `<tbody>` headed by `<th scope="rowgroup">`.
+- `.visually-hidden` text is absolutely positioned, so every scroll container (`.table-scroll`, the queue, the nav strip, the policy cards, the dialog) is `position: relative`. Otherwise hidden text escapes the clip and widens the page; see [gotchas](gotchas.md).
 - Focus: a visible `:focus-visible` ring; focus moves to `<main>` on page change; CDK restores focus after menus close.
 - Names: icon-only buttons have an accessible name. When a button shows text (initials), its name comes from that content plus hidden text, not `aria-label`, so the visible label is part of the name (WCAG 2.5.3).
 - Live regions for toasts exist from app start.
-- e2e runs axe on every page and fails on serious or critical issues.
+- `e2e/a11y.spec.ts` runs axe on every route at 1440 and 768 px and fails on any violation or horizontal overflow; `e2e/keyboard.spec.ts` covers the skip link, tabs, menus and the dialog focus trap. See [Testing](testing.md).
+
+### Responsive layout
+
+- Supported from 768 px up; below that is out of scope for this release. Layouts are CSS grid with `minmax(0, 1fr)` tracks, so content never forces a column wider than the screen.
+- The header greeting takes its own row below 960 px (`header.scss`); the main navigation scrolls horizontally with arrow buttons; wide tables scroll inside their card.
+- The large account metrics scale with their card (container query units, `clamp(2.25rem, 17.5cqi, var(--text-display))`): mockup size at 1920 px, one line each when four cards share a 1440 px row.
+- Bar lists (exposure, position) use `subgrid`, so every bar has the same length whatever its label width.
 
 ## Code map
 
@@ -85,7 +95,8 @@ See [ADR 0003](decisions/0003-ui-primitives.md): CDK and native elements instead
 
 1. `npm run e2e`: the axe check passes.
 2. Keyboard only: every control is reachable and visibly focused; the avatar menu opens with Enter and closes with Escape, returning focus to the trigger.
-3. OS "reduce motion" on: no toast or progress animations.
+3. OS "reduce motion" on: no toast, progress or page-transition animations.
+4. 768 px wide: no horizontal page scrollbar on any route; the greeting sits above the search.
 
 ## See also
 
