@@ -3,6 +3,7 @@ import { Service, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { type Observable, catchError, map, of } from 'rxjs';
 import { API_BASE_URL } from '../../api/api-base-url';
+import { ApiCache } from '../../api/api-cache';
 
 interface ProfileDto {
   firstName: string;
@@ -33,6 +34,7 @@ type Loadable<T> = T | null | undefined;
 export class HeaderData {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
+  private readonly cache = inject(ApiCache);
 
   readonly user = toSignal<Loadable<CurrentUser>>(
     this.load(
@@ -49,8 +51,11 @@ export class HeaderData {
   /** "Open tasks" in the mockup equals the "Assigned to me" tab badge. */
   readonly openTasks = toSignal<Loadable<number>>(
     this.load(
-      this.http
-        .get<WorkQueueCountsDto>(`${this.baseUrl}/work-queue/counts`)
+      // Shared through ApiCache with the dashboard's tab badges: one request for both.
+      this.cache
+        .get('/work-queue/counts', () =>
+          this.http.get<WorkQueueCountsDto>(`${this.baseUrl}/work-queue/counts`),
+        )
         .pipe(map((counts) => counts.assigned)),
     ),
   );

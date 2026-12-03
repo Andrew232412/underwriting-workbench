@@ -1,0 +1,76 @@
+// Data tables (work queue, accounts, policies). Native <table> markup; wrap in .table-scroll for
+// horizontal scrolling on narrow screens.
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  font-size: var(--text-md);
+
+  th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-alt);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.03em;
+    text-align: start;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    transition: background-color var(--duration-fast) var(--ease-standard);
+
+    &:hover,
+    &:focus-within {
+      background: rgb(59 130 246 / 7%);
+    }
+  }
+}
+
+// Sort buttons inside header cells; the <th> carries aria-sort.
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.cell-primary {
+  display: block;
+}
+
+.cell-secondary {
+  display: block;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+}
+
+.cell-number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

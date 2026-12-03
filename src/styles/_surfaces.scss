@@ -1,0 +1,43 @@
+// Cards, section titles and loading skeletons shared by every feature.
+
+.card {
+  position: relative;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.card__title {
+  margin-block-end: var(--space-4);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-regular);
+}
+
+.section-title {
+  margin-block: var(--space-8) var(--space-4);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-regular);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 6%) 50%, transparent 100%)
+    var(--color-surface-raised);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
