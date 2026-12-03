@@ -57,6 +57,24 @@ Only real problems hit on this project. Each entry: **Mistake**, **Fix**, **Why*
 
 ## Angular
 
+### DatePipe reads date-only strings as local dates
+
+- **Mistake:** setting `DATE_PIPE_DEFAULT_OPTIONS.timezone` to `UTC` so "2025-04-28" wouldn't shift.
+- **Fix:** no timezone override (`app.config.ts`).
+- **Why:** unlike `new Date('2025-04-28')`, DatePipe parses a date-only ISO string as local midnight; formatting that in UTC moved every date one day back east of Greenwich (04/27). Caught by comparing the dashboard with the mockup.
+
+### Aria tab panels are all "visible" in jsdom
+
+- **Mistake:** `screen.getByRole('tabpanel')` in a component test; it finds every panel.
+- **Fix:** query the panel by its name, which comes from its tab: `getByRole('tabpanel', { name: /assigned to me/i })`.
+- **Why:** inactive panels are hidden in a real browser (the e2e finds one), but jsdom doesn't apply that, so all of them are in the accessibility tree.
+
+### Templates can't use `as const`
+
+- **Mistake:** `@for (d of ['asc', 'desc'] as const; …)` to get a literal type.
+- **Fix:** a typed field on the component (`directions: readonly SortDirection[]`).
+- **Why:** the template parser doesn't support TypeScript assertions.
+
 ### Moving focus on every NavigationEnd breaks filter inputs
 
 - **Mistake:** focusing `<main>` on each `NavigationEnd` for screen-reader users.

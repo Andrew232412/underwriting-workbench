@@ -82,7 +82,8 @@ this.api.list().subscribe((rows) => (this.rows = rows));
 
 - The **URL is the source of truth** for list query state (filters, sort, page, active tab). Change it by navigating; the store derives the query from the query params.
 - API services map DTOs to domain models. Components never see DTOs.
-- "Last request wins": `switchMap` inside `rxMethod`. Reference data is cached with `shareReplay` + TTL and invalidated after mutations.
+- Operators by intent: `switchMap` for reads ("last request wins"), `mergeMap` for independent writes, `exhaustMap` for submit buttons. Reference data goes through `ApiCache` (`shareReplay` + TTL) and is invalidated after mutations.
+- Pages are containers: they provide the stores, connect URL-derived signals (`store.connect(computed(...))`) and pass values to presentational `ui/` components. Example: `docs/wiki/dashboard.md`.
 - Errors: an interceptor maps `HttpErrorResponse` to an `AppError` and shows a toast. Requests that show their error inline (form submit, async validators) set the `SKIP_ERROR_TOAST` HttpContext token. Permissions: `inject(Session).can('policy:write')`, never role checks. Details: `docs/wiki/core.md`.
 - No hardcoded data arrays in components. All data comes from the mock API (`docs/wiki/mock-api.md`).
 - The mock API is part of the contract: if the app needs a new field or endpoint, change `mock-api/` (and `npm run seed`), its contract tests and the wiki page in the same PR.

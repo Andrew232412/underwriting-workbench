@@ -29,23 +29,29 @@ Three layers. Logic and services get unit tests, interactive components get Test
 - `playwright.config.ts` starts `npm start` as its web server, reuses a running one locally, retries once in CI and keeps traces and screenshots on failure.
 - `mock-api/app.test.mjs` pins the API contract the app relies on: auth, pagination headers, counters, uniqueness, validation, roles and fault injection.
 - `playwright.config.ts` starts two web servers: the mock API (port 3001, 0–50 ms latency) and the dev server.
+- `e2e/dashboard.spec.ts`: filter, sort and reload restore state from the URL; debounced search; queue tabs; viewer role hides write actions; axe on the loaded dashboard.
 - `e2e/smoke.spec.ts` covers the shell: greeting loaded from the API, `aria-current` on the active section, role switching that survives a reload, the 404 page and its title, and an axe scan.
 
 ### What the unit tests cover so far
 
-| Spec                                      | Behaviour                                                                                                               |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `core/api/http-pipeline.spec.ts`          | token only for API calls, demo fault header, GET retry with backoff, no retry for writes, one toast, `SKIP_ERROR_TOAST` |
-| `core/errors/app-error.spec.ts`           | status → error kind, which messages reach the user                                                                      |
-| `core/notifications/toasts.spec.ts`       | dedupe window, pause/resume, max visible                                                                                |
-| `core/auth/*.spec.ts`                     | role persistence, guard redirect for viewers                                                                            |
-| `core/layout/**/*.spec.ts`, `app.spec.ts` | greeting and fallback, role menu, nav `aria-current`, landmarks and skip link                                           |
-| `shared/util/initials.spec.ts`            | initials for people and companies                                                                                       |
+| Spec                                                  | Behaviour                                                                                                                                |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/api/http-pipeline.spec.ts`                      | token only for API calls, demo fault header, GET retry with backoff, no retry for writes, one toast, `SKIP_ERROR_TOAST`                  |
+| `core/errors/app-error.spec.ts`                       | status → error kind, which messages reach the user                                                                                       |
+| `core/notifications/toasts.spec.ts`                   | dedupe window, pause/resume, max visible                                                                                                 |
+| `core/auth/*.spec.ts`                                 | role persistence, guard redirect for viewers                                                                                             |
+| `core/layout/**/*.spec.ts`, `app.spec.ts`             | greeting and fallback, role menu, nav `aria-current`, landmarks and skip link                                                            |
+| `shared/util/*.spec.ts`                               | initials; compact currency, percents and loss-ratio bands                                                                                |
+| `shared/ui/paginator/paginator.spec.ts`               | page list with gaps, range summary, `aria-current`, page change                                                                          |
+| `core/api/api-cache.spec.ts`                          | in-flight sharing, TTL, failures not cached, invalidation                                                                                |
+| `features/dashboard/data-access/*.spec.ts`            | URL ↔ query parsing and fallbacks, json-server params, sort cycling, request cancellation (last request wins), error and retry, grouping |
+| `features/dashboard/ui/work-queue/work-queue.spec.ts` | Aria tabs with counts, keyboard navigation, "Me" rows                                                                                    |
 
 ## Decisions and rationale
 
 - **Vitest** is the Angular 22 default runner; Karma is deprecated for new projects.
 - **The zoneless Testing Library entry** matches the zoneless app: it waits on Angular's own stability instead of patching zone.js.
+- **Angular bindings in component tests**: the zoneless Testing Library entry takes `bindings: [inputBinding(…), outputBinding(…)]` instead of `inputs` / `on`.
 - **Queries by role and label** test what users and assistive technology see, so the tests double as accessibility checks.
 - **axe in e2e** catches contrast and ARIA problems on real rendered pages, which jsdom cannot.
 

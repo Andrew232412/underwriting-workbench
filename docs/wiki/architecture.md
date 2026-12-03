@@ -45,7 +45,7 @@ Inside a feature:
 ## Code map
 
 - `eslint.config.js`: the `layerBoundaries` block classifies folders as `core`, `shared` or `feature` (capturing the feature name) and allows only the imports in the table above.
-- `src/app/app.config.ts`: composition root providers: router (input binding, scroll restoration, view transitions, preloading), title strategy, `provideApi()` (HTTP pipeline) and the global error handler.
+- `src/app/app.config.ts`: composition root providers: router (input binding, scroll restoration, view transitions, preloading), title strategy, `provideApi()` (HTTP pipeline), DatePipe defaults (MM/dd/yyyy) and the global error handler.
 - `src/app/app.routes.ts`: top-level lazy routes with page titles; sections outside the assignment use the coming-soon page.
 - `src/app/app.ts`: renders `<app-shell>`; everything else lives in [core](core.md).
 

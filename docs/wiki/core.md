@@ -37,6 +37,11 @@ flowchart LR
 - API messages are shown only for 403, 409 and 422; 5xx always shows generic copy, so backend details never leak.
 - `API_BASE_URL` is `/api`; `isApiRequest()` keeps the token and fault header off third-party calls.
 
+### Caching and loadable values (`core/api`)
+
+- `ApiCache.get(key, request, ttl)`: concurrent and repeated callers within the TTL share one request (`shareReplay({ bufferSize: 1, refCount: false })`). Failures are removed from the cache, so the next call retries. `invalidate(prefix)` drops stale keys after mutations. Used for reference data: work-queue counts (shared by the header and the dashboard tabs), portfolio goals, news.
+- `toLoadable(request$)` turns a request into `loading → success | error` values that never error, so read-only widgets render all three states from one signal.
+
 ### Notifications and unexpected errors (`core/notifications`, `core/errors`)
 
 - `Toasts`: success 4 s, info 5 s, error 8 s; identical messages within 3 s are shown once; at most 4 on screen; hovering or focusing a toast pauses it.
@@ -59,16 +64,16 @@ flowchart LR
 
 ## Code map
 
-| Path                      | Responsibility                                                 |
-| ------------------------- | -------------------------------------------------------------- |
-| `core/auth/`              | `Session`, permissions, `requirePermission`, auth interceptor  |
-| `core/api/`               | `API_BASE_URL`, `provideApi()` (interceptor order)             |
-| `core/errors/`            | `AppError`, error and retry interceptors, `GlobalErrorHandler` |
-| `core/notifications/`     | `Toasts`, `ToastOutlet`                                        |
-| `core/demo/`              | `DemoSettings`, mock fault interceptor                         |
-| `core/browser/storage.ts` | safe localStorage behind an injection token                    |
-| `core/layout/`            | `Shell`, `Header`, `MainNav`, progress bar, title strategy     |
-| `core/pages/`             | status pages                                                   |
+| Path                      | Responsibility                                                               |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `core/auth/`              | `Session`, permissions, `requirePermission`, auth interceptor                |
+| `core/api/`               | `API_BASE_URL`, `provideApi()` (interceptor order), `ApiCache`, `toLoadable` |
+| `core/errors/`            | `AppError`, error and retry interceptors, `GlobalErrorHandler`               |
+| `core/notifications/`     | `Toasts`, `ToastOutlet`                                                      |
+| `core/demo/`              | `DemoSettings`, mock fault interceptor                                       |
+| `core/browser/storage.ts` | safe localStorage behind an injection token                                  |
+| `core/layout/`            | `Shell`, `Header`, `MainNav`, progress bar, title strategy                   |
+| `core/pages/`             | status pages                                                                 |
 
 ## Decisions and rationale
 

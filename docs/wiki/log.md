@@ -2,6 +2,10 @@
 
 Newest first. Format: `## [YYYY-MM-DD] <add|update|remove> | <branch> — <summary>`, then the pages touched.
 
+## [2026-12-03] add | feat/dashboard — dashboard feature, request cache, shared UI primitives
+
+Updated pages: index, dashboard (new), decisions/0004-state-management (new), core, ui-foundations, testing, gotchas, architecture
+
 ## [2026-12-03] add | feat/core-shell — core layer, UI foundations, app shell
 
 Updated pages: index, core (new), ui-foundations (new), decisions/0003-ui-primitives (new), architecture, testing, gotchas. Tooling page unchanged: the new runtime dependencies (@angular/cdk, @fontsource-variable/manrope) are documented in ui-foundations and ADR 0003.
