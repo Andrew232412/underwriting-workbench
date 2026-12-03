@@ -10,7 +10,19 @@ export type IconName =
   | 'target'
   | 'key'
   | 'arrow-left'
-  | 'arrow-right';
+  | 'arrow-right'
+  | 'alert-circle'
+  | 'paperclip'
+  | 'check-circle'
+  | 'check-circle-dashed'
+  | 'ship'
+  | 'shield-check'
+  | 'user-shield'
+  | 'office'
+  | 'umbrella'
+  | 'rocket'
+  | 'arrow-up-circle'
+  | 'arrow-down-circle';
 
 const SPRITE_URL = '/icons/sprite.svg';
 
