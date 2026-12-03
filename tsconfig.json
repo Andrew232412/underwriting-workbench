@@ -37,6 +37,9 @@
     },
     {
       "path": "./scripts/tsconfig.json"
+    },
+    {
+      "path": "./mock-api/tsconfig.json"
     }
   ]
 }

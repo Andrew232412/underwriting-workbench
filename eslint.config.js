@@ -57,7 +57,7 @@ const layerBoundaries = {
 module.exports = defineConfig([
   globalIgnores(['dist/', 'coverage/', '.angular/', 'playwright-report/', 'test-results/']),
   {
-    files: ['**/*.ts', '**/*.mts'],
+    files: ['**/*.ts', '**/*.mts', '**/*.mjs'],
     extends: [
       eslint.configs.recommended,
       tseslint.configs.recommendedTypeChecked,
@@ -98,6 +98,17 @@ module.exports = defineConfig([
     },
   },
   layerBoundaries,
+  {
+    // Plain-JS mock API: type-checked by `npm run typecheck` (checkJs), which already
+    // reports undefined identifiers, so the untyped no-undef rule is redundant here.
+    files: ['**/*.mjs'],
+    rules: { 'no-undef': 'off' },
+  },
+  {
+    // node:test registers suites through the promises describe()/it() return.
+    files: ['**/*.test.mjs'],
+    rules: { '@typescript-eslint/no-floating-promises': 'off' },
+  },
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],

@@ -82,6 +82,7 @@
               "src/**/*.html",
               "e2e/**/*.ts",
               "scripts/**/*.mts",
+              "mock-api/**/*.mjs",
               "playwright.config.ts"
             ]
           }

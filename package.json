@@ -7,11 +7,13 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
-    "lint": "ng lint",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
     "test:watch": "ng test",
     "e2e": "playwright test",
+    "lint": "ng lint",
+    "typecheck": "tsc -p scripts/tsconfig.json && tsc -p mock-api/tsconfig.json && tsc -p e2e/tsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "seed": "node mock-api/data/generate-seed.mjs",
     "docs:check": "node scripts/docs-check.mts"
   },
   "private": true,
@@ -32,6 +34,7 @@
     "@angular/compiler-cli": "22.3.0",
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@faker-js/faker": "10.6.0",
     "@playwright/test": "1.65.1",
     "@testing-library/angular": "19.6.0",
     "@testing-library/dom": "10.4.2",
@@ -57,5 +60,8 @@
     "lmdb": false,
     "msgpackr-extract": false,
     "fsevents": false
+  },
+  "overrides": {
+    "playwright-core": "1.65.1"
   }
 }
