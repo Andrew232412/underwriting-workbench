@@ -60,7 +60,7 @@ With the Maritime data the sums and the exposure split match the mockup exactly 
 - **Decision support**: vertical Angular Aria tabs. Winnability shows the score, an SVG `Sparkline` of the history, position bars, ranked factors scaled to the largest impact, and AI recommendations. "Apply" is optimistic (`mergeMap`) and rolls back with an explanatory toast; viewers don't see it. Other analyses show an "outside this release" state.
 - **Communication** (`@defer (on viewport)`): search, status filter, grouping (subjects are `h3`, or `h4` under an `h3` group title); message bodies arrive with HTML entities from a legacy import and are decoded to plain text (`decodeHtmlEntities`, DOMParser, rendered as text).
 - **Editing**: "+ New policy" and the row menu's "Edit policy" open the routed policy dialog; optimistic rows show "Saving…". Each message has a Reply button for underwriters. See [Forms](forms.md).
-- **Policies table** (`@defer (on viewport)`): line with icon and number, dates, status, premiums, rate change (red above 5 %), loss-ratio badges, grouping (one `<tbody>` per group, `th scope="rowgroup"`), TOTAL row.
+- **Policies table** (`@defer (on viewport)`): line with icon and number, dates, status, premiums, rate change (red above 5 %), loss-ratio badges, grouping (one `<tbody>` per group, `th scope="rowgroup"`), TOTAL row. Header labels may wrap, so the table fits its card from 1366 px; narrower, it scrolls inside the card.
 
 ## Code map
 

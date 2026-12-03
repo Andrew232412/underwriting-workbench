@@ -55,7 +55,7 @@ Defaults are left out of the URL; invalid values (hand-edited links) fall back t
 
 ### Widgets
 
-- **Work Queue**: Angular Aria tabs (arrow keys move and select). The table scrolls inside the card with a sticky header. Rows of the current user show "Me".
+- **Work Queue**: Angular Aria tabs (arrow keys move and select). The table scrolls inside the card with a sticky header. Rows of the current user show "Me". Originator names may wrap and cells are tighter below 1536 px, so the table fits its card without horizontal scrolling from 1400 px; below 1400 px the queue takes the full width (`dashboard.page.scss`).
 - **Portfolio goals**: bullet gauges (zones, a target marker on top, a pointer at the actual value) and progress bars. Each is one `role="img"` with a full sentence as its label.
 - **Quick actions**: write actions are hidden for viewers. Targets are sections outside this release.
 - **Market intelligence**: the impact dot is backed by hidden text ("High impact: …").
@@ -84,8 +84,9 @@ Defaults are left out of the URL; invalid values (hand-edited links) fall back t
 2. Type in the table search: the URL updates after a pause; Back doesn't step through every keystroke.
 3. Avatar menu → Simulate API errors, then a work item's ⋮ → Mark as completed: the status flips, then reverts with an error toast.
 4. Switch to Viewer: write quick actions, "+ New" and "Mark as completed" disappear.
-5. 1024 px wide: the queue spans the width, the three small widgets share the next row, the accounts table scrolls horizontally.
-6. 768 px wide: no horizontal page scrollbar; the queue and accounts tables scroll inside their cards.
+5. 1440 px wide: queue, goals and quick actions share the first row as in the mockup, and every queue column, row menu included, is visible.
+6. 1366 or 1024 px wide: the queue spans the width, the three small widgets share the next rows, the accounts table scrolls horizontally.
+7. 768 px wide: no horizontal page scrollbar; the queue and accounts tables scroll inside their cards.
 
 ## Gotchas
 

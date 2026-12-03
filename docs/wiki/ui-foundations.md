@@ -78,7 +78,7 @@ The icons were cut out of the mockup SVG by bounding box and assembled into `pub
 ### Responsive layout
 
 - Supported from 768 px up; below that is out of scope for this release. Layouts are CSS grid with `minmax(0, 1fr)` tracks, so content never forces a column wider than the screen.
-- The header greeting takes its own row below 960 px (`header.scss`); the main navigation scrolls horizontally with arrow buttons; wide tables scroll inside their card.
+- The header greeting takes its own row below 960 px (`header.scss`); the main navigation scrolls horizontally with arrow buttons; wide tables scroll inside their card. The work queue and the policies table fit their cards at 1440 px (wrapping names and header labels); the 12-column accounts table needs about 1600 px and scrolls below that.
 - The large account metrics scale with their card (container query units, `clamp(2.25rem, 17.5cqi, var(--text-display))`): mockup size at 1920 px, one line each when four cards share a 1440 px row.
 - Bar lists (exposure, position) use `subgrid`, so every bar has the same length whatever its label width.
 

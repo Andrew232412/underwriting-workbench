@@ -32,8 +32,9 @@
   margin-block-start: var(--space-6);
 }
 
-// Tablet: the queue takes the full width, the three small widgets share a row below it.
-@media (width < 80rem) {
+// Below 1400 px the queue table no longer fits next to the two narrow widgets: the queue takes
+// the full width and the three small widgets share the rows below it.
+@media (width < 87.5rem) {
   .dashboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:

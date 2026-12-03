@@ -45,6 +45,12 @@
     white-space: nowrap;
   }
 
+  // Long headers ("Renewal to technical") wrap when space is short, so the table fits its card at
+  // 1440 px. With enough room the table takes its natural width and they stay on one line.
+  thead th {
+    white-space: normal;
+  }
+
   tbody th {
     position: static;
     background: none;
