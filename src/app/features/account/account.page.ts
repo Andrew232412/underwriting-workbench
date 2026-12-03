@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { Session } from '../../core/auth/session';
 import { AccountStore } from './data-access/account.store';
 import type { Account } from './data-access/models';
@@ -24,6 +25,7 @@ import { StatusCompliance } from './ui/status-compliance';
     PerformanceMetrics,
     PoliciesTable,
     PolicyCards,
+    RouterOutlet,
     StatusCompliance,
   ],
   providers: [AccountStore],

@@ -89,6 +89,8 @@ module.exports = defineConfig([
       '@angular-eslint/no-experimental': 'error',
       '@angular-eslint/no-developer-preview': 'error',
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      // Angular's Validators.required etc. are static and safe to pass unbound.
+      '@typescript-eslint/unbound-method': ['error', { ignoreStatic: true }],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },

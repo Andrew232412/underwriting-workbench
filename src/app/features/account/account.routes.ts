@@ -17,5 +17,19 @@ export const ACCOUNT_ROUTES: Routes = [
     canActivate: [requirePermission('account:read')],
     resolve: { account: accountResolver },
     component: AccountPage,
+    children: [
+      {
+        path: 'policies/new',
+        title: 'New policy',
+        canActivate: [requirePermission('policy:write')],
+        loadComponent: () => import('./forms/policy-editor.route').then((m) => m.PolicyEditorRoute),
+      },
+      {
+        path: 'policies/:policyId/edit',
+        title: 'Edit policy',
+        canActivate: [requirePermission('policy:write')],
+        loadComponent: () => import('./forms/policy-editor.route').then((m) => m.PolicyEditorRoute),
+      },
+    ],
   },
 ];

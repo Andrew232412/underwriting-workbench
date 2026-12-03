@@ -1,0 +1,144 @@
+<form class="policy-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <header class="policy-form__header">
+    <h2 id="policy-form-title" class="policy-form__title">{{ title }}</h2>
+    <button type="button" class="btn btn--icon" aria-label="Close" (click)="cancel()">
+      <span aria-hidden="true">×</span>
+    </button>
+  </header>
+
+  @if (serverError(); as message) {
+    <div #banner class="form-banner" role="alert" tabindex="-1">{{ message }}</div>
+  }
+
+  <div class="policy-form__grid">
+    <div class="field">
+      <label class="field__label" for="policyNumber">
+        Policy number <span class="field__required" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="policyNumber"
+        class="field__control"
+        formControlName="policyNumber"
+        inputmode="numeric"
+        autocomplete="off"
+        required
+        [attr.aria-invalid]="!!errorFor('policyNumber')"
+        aria-describedby="policyNumber-hint policyNumber-error"
+      />
+      <p id="policyNumber-hint" class="field__hint" aria-live="polite">
+        @if (checkingNumber()) {
+          Checking availability…
+        } @else {
+          7 or 8 digits, unique across all policies.
+        }
+      </p>
+      <p id="policyNumber-error" class="field__error">{{ errorFor('policyNumber') }}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="lineOfBusiness">
+        Line of business <span class="field__required" aria-hidden="true">*</span>
+      </label>
+      <select
+        id="lineOfBusiness"
+        class="field__control"
+        formControlName="lineOfBusiness"
+        required
+        [attr.aria-invalid]="!!errorFor('lineOfBusiness')"
+        aria-describedby="lineOfBusiness-error"
+      >
+        <option value="" disabled>Choose a line</option>
+        @for (line of lines; track line) {
+          <option [value]="line">{{ line }}</option>
+        }
+      </select>
+      <p id="lineOfBusiness-error" class="field__error">{{ errorFor('lineOfBusiness') }}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="status">Status</label>
+      <select id="status" class="field__control" formControlName="status">
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+
+    <fieldset class="policy-form__dates" aria-describedby="dates-error">
+      <legend class="field__label">Policy period</legend>
+      <div class="field">
+        <label class="field__label" for="effectiveDate">Effective date</label>
+        <input
+          id="effectiveDate"
+          type="date"
+          class="field__control"
+          formControlName="effectiveDate"
+          [attr.aria-invalid]="!!dateError()"
+        />
+      </div>
+      <div class="field">
+        <label class="field__label" for="expirationDate">Expiration date</label>
+        <input
+          id="expirationDate"
+          type="date"
+          class="field__control"
+          formControlName="expirationDate"
+          [attr.aria-invalid]="!!dateError()"
+        />
+      </div>
+      <p id="dates-error" class="field__error policy-form__dates-error">{{ dateError() }}</p>
+    </fieldset>
+  </div>
+
+  <fieldset class="policy-form__money">
+    <legend class="field__label">Premiums (USD)</legend>
+    @for (field of moneyFields; track field.name) {
+      <div class="field">
+        <label class="field__label" [for]="field.name">
+          {{ field.label }}
+          @if (field.required) {
+            <span class="field__required" aria-hidden="true">*</span>
+          }
+        </label>
+        <input
+          type="number"
+          min="0"
+          step="500"
+          class="field__control"
+          [id]="field.name"
+          [formControlName]="field.name"
+          [attr.aria-invalid]="!!errorFor(field.name)"
+          [attr.aria-describedby]="field.name + '-error'"
+        />
+        <p class="field__error" [id]="field.name + '-error'">{{ errorFor(field.name) }}</p>
+      </div>
+    }
+    <div class="field">
+      <label class="field__label" for="lossRatio">Loss ratio (%)</label>
+      <input
+        id="lossRatio"
+        type="number"
+        min="0"
+        max="200"
+        class="field__control"
+        formControlName="lossRatio"
+        [attr.aria-invalid]="!!errorFor('lossRatio')"
+        aria-describedby="lossRatio-hint lossRatio-error"
+      />
+      <p id="lossRatio-hint" class="field__hint">Leave empty for new business.</p>
+      <p id="lossRatio-error" class="field__error">{{ errorFor('lossRatio') }}</p>
+    </div>
+  </fieldset>
+
+  <footer class="policy-form__actions">
+    <button type="button" class="btn btn--ghost" (click)="cancel()">Cancel</button>
+    <button type="submit" class="btn btn--primary" [disabled]="saving() || checkingNumber()">
+      @if (saving()) {
+        <span class="spinner" aria-hidden="true"></span>
+        Saving…
+      } @else {
+        {{ editing ? 'Save changes' : 'Add policy' }}
+      }
+    </button>
+  </footer>
+</form>

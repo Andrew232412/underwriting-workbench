@@ -1,0 +1,94 @@
+// Form fields and the CDK dialog container. Dialogs render in the overlay container, so their
+// frame is styled here; the content component styles its own layout.
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.field__label {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.field__required {
+  color: var(--color-danger-text);
+}
+
+.field__control {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+  font-size: var(--text-md);
+
+  &:focus-visible {
+    border-color: var(--color-primary);
+    outline: 2px solid var(--color-focus);
+    outline-offset: 0;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger-text);
+  }
+}
+
+textarea.field__control {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.field__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.field__error {
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+}
+
+.form-banner {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger-text);
+  border-radius: var(--radius-md);
+  background: rgb(185 59 59 / 18%);
+
+  &:focus {
+    outline: 2px solid var(--color-focus);
+  }
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cdk-dialog-container {
+  display: block;
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 55%);
+  outline: none;
+}
+
+.cdk-overlay-dark-backdrop {
+  background: rgb(4 6 10 / 70%);
+}

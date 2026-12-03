@@ -20,6 +20,11 @@
     <button type="button" class="btn btn--outline toolbar__button" [cdkMenuTriggerFor]="groupMenu">
       Group
     </button>
+    @if (canEdit()) {
+      <a class="btn btn--primary toolbar__button toolbar__new" routerLink="policies/new">
+        <span aria-hidden="true">+</span> New policy
+      </a>
+    }
   </div>
 
   @switch (status()) {
@@ -63,19 +68,21 @@
                 <th scope="col" class="cell-number">Renewal premium</th>
                 <th scope="col" class="cell-number">Rate change</th>
                 <th scope="col">Loss ratio</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               @for (group of groups(); track group.key) {
                 @if (group.key) {
                   <tr class="group-row">
-                    <th scope="colgroup" colspan="11">
+                    <th scope="colgroup" colspan="12">
                       {{ group.key }} <span class="muted">· {{ group.items.length }}</span>
                     </th>
                   </tr>
                 }
                 @for (policy of group.items; track policy.id) {
-                  <tr>
+                  @let saving = savingIds().includes(policy.id);
+                  <tr [class.is-saving]="saving" [attr.aria-busy]="saving">
                     <th scope="row" class="line-cell">
                       <span
                         class="line-icon"
@@ -118,6 +125,21 @@
                         >
                       }
                     </td>
+                    <td class="actions-cell">
+                      @if (canEdit() && !saving) {
+                        <button
+                          type="button"
+                          class="btn btn--icon row-menu-button"
+                          [cdkMenuTriggerFor]="rowMenu"
+                          [cdkMenuTriggerData]="{ $implicit: policy }"
+                          [attr.aria-label]="
+                            'Actions for ' + policy.lineOfBusiness + ' ' + policy.policyNumber
+                          "
+                        >
+                          <span aria-hidden="true">⋮</span>
+                        </button>
+                      }
+                    </td>
                   </tr>
                 }
               }
@@ -143,6 +165,7 @@
                     N/A
                   }
                 </td>
+                <td></td>
               </tr>
             </tfoot>
           </table>
@@ -155,6 +178,12 @@
     }
   }
 </div>
+
+<ng-template #rowMenu let-policy>
+  <div class="menu" cdkMenu>
+    <a class="menu__item" cdkMenuItem [routerLink]="['policies', policy.id, 'edit']">Edit policy</a>
+  </div>
+</ng-template>
 
 <ng-template #statusMenu>
   <div class="menu" cdkMenu>

@@ -1,0 +1,70 @@
+.policy-form {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.policy-form__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.policy-form__title {
+  font-size: var(--text-2xl);
+}
+
+.policy-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.policy-form__dates {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-4);
+
+  legend {
+    margin-block-end: var(--space-2);
+  }
+}
+
+.policy-form__dates-error {
+  grid-column: 1 / -1;
+}
+
+.policy-form__money {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+
+  legend {
+    margin-block-end: var(--space-2);
+  }
+}
+
+.field__error:empty {
+  display: none;
+}
+
+.policy-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (width < 40rem) {
+  .policy-form__grid,
+  .policy-form__dates,
+  .policy-form__money {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

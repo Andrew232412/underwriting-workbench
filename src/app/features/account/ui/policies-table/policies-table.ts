@@ -1,6 +1,13 @@
-import { CdkMenu, CdkMenuGroup, CdkMenuItemRadio, CdkMenuTrigger } from '@angular/cdk/menu';
+import {
+  CdkMenu,
+  CdkMenuGroup,
+  CdkMenuItem,
+  CdkMenuItemRadio,
+  CdkMenuTrigger,
+} from '@angular/cdk/menu';
 import { DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Icon } from '../../../../shared/ui/icon/icon';
 import { Percent1Pipe, UsdPipe } from '../../../../shared/ui/pipes';
 import { StateMessage } from '../../../../shared/ui/state-message/state-message';
@@ -39,11 +46,13 @@ const STATUS_DOT: Readonly<Record<PolicyStatus, string>> = {
   imports: [
     CdkMenu,
     CdkMenuGroup,
+    CdkMenuItem,
     CdkMenuItemRadio,
     CdkMenuTrigger,
     DatePipe,
     Icon,
     Percent1Pipe,
+    RouterLink,
     StateMessage,
     UsdPipe,
   ],
@@ -55,6 +64,9 @@ export class PoliciesTable {
   readonly totals = input.required<PolicyTotals>();
   readonly filter = input.required<PolicyFilter>();
   readonly status = input.required<'loading' | 'success' | 'error'>();
+  /** Rows with a save in flight (optimistic). */
+  readonly savingIds = input<readonly number[]>([]);
+  readonly canEdit = input(false);
 
   readonly filterChange = output<Partial<PolicyFilter>>();
   readonly retry = output();

@@ -61,6 +61,8 @@
       [totals]="store.visibleTotals()"
       [filter]="store.policyFilter()"
       [status]="store.policiesStatus().status"
+      [savingIds]="store.savingPolicyIds()"
+      [canEdit]="session.can('policy:write')"
       (filterChange)="store.setPolicyFilter($event)"
       (retry)="store.reloadPolicies()"
     />
@@ -68,3 +70,6 @@
     <div class="card deferred-placeholder" aria-hidden="true"></div>
   }
 </section>
+
+<!-- Policy editor dialogs (policies/new, policies/:id/edit) render here. -->
+<router-outlet />
