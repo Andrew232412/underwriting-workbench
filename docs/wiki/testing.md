@@ -29,23 +29,27 @@ Three layers. Logic and services get unit tests, interactive components get Test
 - `playwright.config.ts` starts `npm start` as its web server, reuses a running one locally, retries once in CI and keeps traces and screenshots on failure.
 - `mock-api/app.test.mjs` pins the API contract the app relies on: auth, pagination headers, counters, uniqueness, validation, roles and fault injection.
 - `playwright.config.ts` starts two web servers: the mock API (port 3001, 0–50 ms latency) and the dev server.
+- `e2e/account.spec.ts`: navigation from the dashboard, computed totals, optimistic Apply with rollback under simulated errors, viewer role, 404 for unknown accounts, axe including deferred sections.
+- **E2E data**: tests that change data call `POST /api/__reset` first, so reruns against a reused local server behave the same as CI's fresh server.
 - `e2e/dashboard.spec.ts`: filter, sort and reload restore state from the URL; debounced search; queue tabs; viewer role hides write actions; axe on the loaded dashboard.
 - `e2e/smoke.spec.ts` covers the shell: greeting loaded from the API, `aria-current` on the active section, role switching that survives a reload, the 404 page and its title, and an axe scan.
 
 ### What the unit tests cover so far
 
-| Spec                                                  | Behaviour                                                                                                                                |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `core/api/http-pipeline.spec.ts`                      | token only for API calls, demo fault header, GET retry with backoff, no retry for writes, one toast, `SKIP_ERROR_TOAST`                  |
-| `core/errors/app-error.spec.ts`                       | status → error kind, which messages reach the user                                                                                       |
-| `core/notifications/toasts.spec.ts`                   | dedupe window, pause/resume, max visible                                                                                                 |
-| `core/auth/*.spec.ts`                                 | role persistence, guard redirect for viewers                                                                                             |
-| `core/layout/**/*.spec.ts`, `app.spec.ts`             | greeting and fallback, role menu, nav `aria-current`, landmarks and skip link                                                            |
-| `shared/util/*.spec.ts`                               | initials; compact currency, percents and loss-ratio bands                                                                                |
-| `shared/ui/paginator/paginator.spec.ts`               | page list with gaps, range summary, `aria-current`, page change                                                                          |
-| `core/api/api-cache.spec.ts`                          | in-flight sharing, TTL, failures not cached, invalidation                                                                                |
-| `features/dashboard/data-access/*.spec.ts`            | URL ↔ query parsing and fallbacks, json-server params, sort cycling, request cancellation (last request wins), error and retry, grouping |
-| `features/dashboard/ui/work-queue/work-queue.spec.ts` | Aria tabs with counts, keyboard navigation, "Me" rows                                                                                    |
+| Spec                                                                            | Behaviour                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core/api/http-pipeline.spec.ts`                                                | token only for API calls, demo fault header, GET retry with backoff, no retry for writes, one toast, `SKIP_ERROR_TOAST`                                                                                |
+| `core/errors/app-error.spec.ts`                                                 | status → error kind, which messages reach the user                                                                                                                                                     |
+| `core/notifications/toasts.spec.ts`                                             | dedupe window, pause/resume, max visible                                                                                                                                                               |
+| `core/auth/*.spec.ts`                                                           | role persistence, guard redirect for viewers                                                                                                                                                           |
+| `core/layout/**/*.spec.ts`, `app.spec.ts`                                       | greeting and fallback, role menu, nav `aria-current`, landmarks and skip link                                                                                                                          |
+| `shared/util/*.spec.ts`                                                         | initials; compact currency, percents and loss-ratio bands                                                                                                                                              |
+| `shared/ui/paginator/paginator.spec.ts`                                         | page list with gaps, range summary, `aria-current`, page change                                                                                                                                        |
+| `core/api/api-cache.spec.ts`                                                    | in-flight sharing, TTL, failures not cached, invalidation                                                                                                                                              |
+| `features/dashboard/data-access/*.spec.ts`                                      | URL ↔ query parsing and fallbacks, json-server params, sort cycling, request cancellation (last request wins), error and retry, grouping                                                               |
+| `features/dashboard/ui/work-queue/work-queue.spec.ts`                           | Aria tabs with counts, keyboard navigation, "Me" rows                                                                                                                                                  |
+| `features/account/data-access/*.spec.ts`                                        | policy math (totals, rate change, weighted loss ratio, exposure split), resolver outcomes (account, 404, other errors), cancellation on account switch, optimistic Apply rollback, per-section failure |
+| `shared/charts/sparkline-geometry.spec.ts`, `shared/util/html-entities.spec.ts` | chart coordinates and paths; entity decoding returns text only                                                                                                                                         |
 
 ## Decisions and rationale
 

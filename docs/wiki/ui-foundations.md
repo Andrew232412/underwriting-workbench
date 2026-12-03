@@ -43,13 +43,17 @@ Manrope, matched against the mockup by rendering candidates (Manrope, Inter, Plu
 
 ### Icons
 
-The icons were cut out of the mockup SVG by bounding box and assembled into `public/icons/sprite.svg` with `currentColor`. `<app-icon name="home" />` renders `<svg><use href="/icons/sprite.svg#home"></svg>`: no `innerHTML`, no sanitizer bypass, one cached file. Icons are decorative (`aria-hidden`) unless given a `label`.
+The icons were cut out of the mockup SVG by bounding box and assembled into `public/icons/sprite.svg` with `currentColor`. The sprite symbols lost the root `fill="none"` of their source files, so `app-icon` sets `fill: none` on its `<svg>`; explicit fills in the icons still win. `<app-icon name="home" />` renders `<svg><use href="/icons/sprite.svg#home"></svg>`: no `innerHTML`, no sanitizer bypass, one cached file. Icons are decorative (`aria-hidden`) unless given a `label`.
 
 ### Shared styles and components
 
 - Global classes: `.card` / `.card__title`, `.badge--good|watch|poor|appetite|outline|info`, `.status-dot--success|warning|danger|info|muted`, `.data-table` (sticky header, row hover and focus highlight), `.cell-primary|secondary|link|number`, `.skeleton`.
 - `StateMessage` (empty or error state with an optional action such as "Try again"), `Paginator` (page list with gaps, a polite live summary "11–20 of 40", `aria-current` on the page), `WinnabilityMeter` (filled dots encode the level), `Avatar`, `Icon`.
 - Pipes: `compactCurrency` ($2.3M), `usd` ($1,150,000), `percent1` (48.2%).
+
+### Charts
+
+`shared/charts`: `Sparkline` (pure geometry in `sparkline-geometry.ts`, SVG path with non-scaling stroke, one `role="img"` listing every value) and `MeterBar` (0–100 bar, hidden from assistive technology because the value is always printed beside it). Dashboard gauges live in the dashboard feature. No chart library: the charts in the mockups are simple, and own SVG keeps them themeable and accessible.
 
 ### Buttons and menus
 

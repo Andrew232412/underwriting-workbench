@@ -2,6 +2,10 @@
 
 Newest first. Format: `## [YYYY-MM-DD] <add|update|remove> | <branch> — <summary>`, then the pages touched.
 
+## [2026-12-03] add | feat/account — account page, charts, mock API reset
+
+Updated pages: index, account (new), mock-api, testing, ui-foundations, tooling, gotchas. Architecture page unchanged: app.routes.ts only swapped the accounts placeholder for the feature's lazy routes.
+
 ## [2026-12-03] add | feat/dashboard — dashboard feature, request cache, shared UI primitives
 
 Updated pages: index, dashboard (new), decisions/0004-state-management (new), core, ui-foundations, testing, gotchas, architecture

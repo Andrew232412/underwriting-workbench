@@ -98,7 +98,7 @@ this.api.list().subscribe((rows) => (this.rows = rows));
 
 - Unit: Vitest + `@testing-library/angular/zoneless` (the app is zoneless). Query by role or label, not CSS selectors. `HttpTestingController` for HTTP; `vi.useFakeTimers()` for debounce.
 - Test what can break: pure logic, stores, interceptors, guards, validators, key interactions. No snapshot tests.
-- E2E: Playwright happy paths with an axe check, in `e2e/`.
+- E2E: Playwright happy paths with an axe check, in `e2e/`. Tests that change data start with `POST /api/__reset`.
 
 ## Dependencies
 

@@ -9,6 +9,7 @@ Start here. One line per page; open only what you need. Page rules: [CLAUDE.md](
 - [Core layer](core.md): session and permissions, the HTTP pipeline, errors and toasts, the app shell.
 - [UI foundations](ui-foundations.md): design tokens, contrast adjustments, font, icons, buttons, menus, accessibility rules.
 - [Dashboard](dashboard.md): URL-driven state, page-scoped stores, widgets and their loading and error states.
+- [Account page](account.md): resolver, per-section loading, policy aggregations, winnability charts, optimistic recommendations.
 - [Mock API](mock-api.md): json-server app with roles, latency, fault injection, custom routes and a deterministic seed.
 - [Testing](testing.md): unit, component and e2e test setup and what each layer covers.
 - [Gotchas](gotchas.md): non-obvious decisions and traps, recorded as Mistake / Fix / Why.

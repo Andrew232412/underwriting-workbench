@@ -75,6 +75,24 @@ Only real problems hit on this project. Each entry: **Mistake**, **Fix**, **Why*
 - **Fix:** a typed field on the component (`directions: readonly SortDirection[]`).
 - **Why:** the template parser doesn't support TypeScript assertions.
 
+### Stroke icons render black from the sprite
+
+- **Mistake:** moving icons into `<symbol>`s without the `fill="none"` that sat on each source `<svg>` root.
+- **Fix:** `app-icon` sets `fill: none` on its `<svg>`; inherited into the `<use>` tree, overridden by explicit fills.
+- **Why:** SVG's initial fill is black, so every shape that only set a stroke was filled.
+
+### E2E can't find content inside `@defer (on viewport)`
+
+- **Mistake:** `getByRole('table').scrollIntoViewIfNeeded()` for a deferred table; the element doesn't exist yet, so the call waits until timeout.
+- **Fix:** scroll the always-present section (`#policies-table`) into view, then assert on the content.
+- **Why:** the deferred block renders only when its placeholder enters the viewport.
+
+### E2E tests that change data flake on a reused server
+
+- **Mistake:** a test that applies a recommendation passed once and failed on the next local run.
+- **Fix:** call `POST /api/__reset` at the start of tests that change data.
+- **Why:** locally Playwright reuses the running mock API, whose in-memory data keeps earlier changes; CI starts fresh, so it hid the problem.
+
 ### Moving focus on every NavigationEnd breaks filter inputs
 
 - **Mistake:** focusing `<main>` on each `NavigationEnd` for screen-reader users.

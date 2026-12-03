@@ -32,18 +32,19 @@ Middleware order matters: latency first (so failures are delayed too), then faul
 
 All under `/api`, all require `Authorization: Bearer mock-token.<underwriter|viewer>` except `/health`.
 
-| Method | Path                                                                                     | Notes                                                                      |
-| ------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| GET    | `/accounts`                                                                              | `q`, any field filter, `_sort`/`_order`, `_page`/`_limit`; `X-Total-Count` |
-| GET    | `/accounts/:id`                                                                          |                                                                            |
-| GET    | `/policies?accountId=`                                                                   |                                                                            |
-| GET    | `/policies/check-unique?policyNumber=&excludeId=`                                        | `{ policyNumber, unique }`, used by the async validator                    |
-| POST   | `/policies` · PUT/PATCH `/policies/:id`                                                  | 422 with `errors` per field, 409 on a duplicate number                     |
-| GET    | `/work-queue?queue=assigned\|pending-review\|referrals`                                  |                                                                            |
-| GET    | `/work-queue/counts`                                                                     | `{ assigned, pendingReview, referrals }` for the tab badges                |
-| GET    | `/news`, `/portfolio-goals`, `/profile`                                                  | dashboard widgets; `portfolio-goals` and `profile` are single objects      |
-| GET    | `/messages?accountId=` · POST `/replies` · PATCH `/messages/:id`                         | communication block                                                        |
-| GET    | `/winnability?accountId=` · `/recommendations?accountId=` · PATCH `/recommendations/:id` | winnability block                                                          |
+| Method | Path                                                                                     | Notes                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| GET    | `/accounts`                                                                              | `q`, any field filter, `_sort`/`_order`, `_page`/`_limit`; `X-Total-Count`                       |
+| GET    | `/accounts/:id`                                                                          |                                                                                                  |
+| GET    | `/policies?accountId=`                                                                   |                                                                                                  |
+| GET    | `/policies/check-unique?policyNumber=&excludeId=`                                        | `{ policyNumber, unique }`, used by the async validator                                          |
+| POST   | `/policies` · PUT/PATCH `/policies/:id`                                                  | 422 with `errors` per field, 409 on a duplicate number                                           |
+| GET    | `/work-queue?queue=assigned\|pending-review\|referrals`                                  |                                                                                                  |
+| GET    | `/work-queue/counts`                                                                     | `{ assigned, pendingReview, referrals }` for the tab badges                                      |
+| GET    | `/news`, `/portfolio-goals`, `/profile`                                                  | dashboard widgets; `portfolio-goals` and `profile` are single objects                            |
+| POST   | `/__reset`                                                                               | restores the seed (no auth); used by e2e before tests that change data, and as "reset demo data" |
+| GET    | `/messages?accountId=` · POST `/replies` · PATCH `/messages/:id`                         | communication block                                                                              |
+| GET    | `/winnability?accountId=` · `/recommendations?accountId=` · PATCH `/recommendations/:id` | winnability block                                                                                |
 
 ### Roles and failures
 
@@ -81,7 +82,7 @@ See [ADR 0002](decisions/0002-mock-api-and-hosting.md) for json-server 0.17 vs v
 
 ## How to verify
 
-1. `npm run test:api`: 7 contract tests pass.
+1. `npm run test:api`: 8 contract tests pass.
 2. `npm run start:all`, then `curl -H 'Authorization: Bearer mock-token.underwriter' 'localhost:4200/api/work-queue/counts'` returns `{ assigned: 12, pendingReview: 8, referrals: 3 }`.
 3. `npm run seed` leaves `git diff mock-api/data/seed.json` empty.
 
