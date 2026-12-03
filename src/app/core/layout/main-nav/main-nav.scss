@@ -5,6 +5,7 @@
 }
 
 .main-nav__list {
+  position: relative; // clip absolutely positioned descendants, see .table-scroll
   display: flex;
   flex: 1;
   gap: var(--space-3);

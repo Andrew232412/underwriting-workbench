@@ -78,6 +78,7 @@ textarea.field__control {
 }
 
 .cdk-dialog-container {
+  position: relative; // clip absolutely positioned content, see .table-scroll
   display: block;
   width: min(44rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);

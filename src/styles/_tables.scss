@@ -1,7 +1,10 @@
 // Data tables (work queue, accounts, policies). Native <table> markup; wrap in .table-scroll for
 // horizontal scrolling on narrow screens.
 
+// position: relative makes the wrapper the containing block of absolutely positioned descendants
+// (.visually-hidden cell text). Without it they escape the overflow clip and widen the page.
 .table-scroll {
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
 }

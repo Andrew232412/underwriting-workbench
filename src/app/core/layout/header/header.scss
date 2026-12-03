@@ -54,7 +54,8 @@
   }
 }
 
-@media (width < 48rem) {
+// Below ~960 px the greeting would wrap into four lines next to the search, so it takes its own row.
+@media (width < 60rem) {
   .header__inner {
     flex-wrap: wrap;
     padding-block: var(--space-4);

@@ -42,6 +42,7 @@
 
 // About six rows tall, as in the mockup; the header stays visible while scrolling.
 .work-queue__scroll {
+  position: relative; // clip absolutely positioned cell content, see .table-scroll
   max-height: 26.5rem;
   overflow: auto;
   border-radius: var(--radius-sm);
