@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
+import { AppError } from '../../../core/errors/app-error';
 import { Toasts } from '../../../core/notifications/toasts';
 import { AccountStore, groupBy } from './account.store';
-import type { Account, Recommendation } from './models';
+import type { Account, Policy, PolicyDraft, Recommendation } from './models';
 
 const account = { id: 103, name: 'Maritime Logistics Corp' } as Account;
 const other = { id: 104, name: 'GreenField Energy Ltd' } as Account;
@@ -66,6 +68,81 @@ describe('AccountStore', () => {
 
     expect(store.policiesStatus().status).toBe('error');
     expect(store.messagesStatus().status).toBe('success');
+  });
+});
+
+describe('AccountStore.savePolicy', () => {
+  let store: InstanceType<typeof AccountStore>;
+  let backend: HttpTestingController;
+  const existing: Policy = {
+    id: 5001,
+    accountId: 103,
+    policyNumber: '17030212',
+    lineOfBusiness: 'Marine Cargo',
+    status: 'Active',
+    effectiveDate: '2026-06-30',
+    expirationDate: '2027-06-30',
+    expiringTechnicalPremium: 587_500,
+    expiringPremium: 605_000,
+    renewalToTechnical: 610_000,
+    renewalTechnicalPremium: 620_000,
+    renewalPremium: 625_000,
+    lossRatio: 22,
+  };
+  const draft: PolicyDraft = { ...existing, policyNumber: '31000001', lineOfBusiness: 'Property' };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [AccountStore, provideHttpClient(), provideHttpClientTesting()],
+    });
+    store = TestBed.inject(AccountStore);
+    backend = TestBed.inject(HttpTestingController);
+    store.connect(account);
+    backend.expectOne((req) => req.url === '/api/policies').flush([existing]);
+    backend.match(() => true).forEach((req) => req.flush([]));
+  });
+
+  it('adds the row at once, then swaps in the saved policy', async () => {
+    const saved = firstValueFrom(store.savePolicy(draft, null));
+
+    expect(store.policyEntities()).toHaveLength(2);
+    expect(store.savingPolicyIds()).toHaveLength(1);
+
+    backend
+      .expectOne({ method: 'POST', url: '/api/policies' })
+      .flush({ ...draft, id: 5100, accountId: 103 });
+
+    expect((await saved).id).toBe(5100);
+    expect(store.policyEntities().map((p) => p.id)).toEqual([5001, 5100]);
+    expect(store.savingPolicyIds()).toEqual([]);
+  });
+
+  it('removes the optimistic row and rethrows an AppError with field errors on failure', async () => {
+    const saved = firstValueFrom(store.savePolicy(draft, null));
+    backend.expectOne({ method: 'POST', url: '/api/policies' }).flush(
+      {
+        message: 'A policy with this number already exists.',
+        errors: { policyNumber: 'Already in use.' },
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+
+    const error = await saved.catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).fieldErrors).toEqual({ policyNumber: 'Already in use.' });
+    expect(store.policyEntities().map((p) => p.id)).toEqual([5001]);
+  });
+
+  it('restores the previous values when an edit fails', async () => {
+    const saved = firstValueFrom(store.savePolicy({ ...existing, renewalPremium: 1 }, existing));
+    expect(store.policyEntityMap()[5001]?.renewalPremium).toBe(1);
+
+    backend
+      .expectOne({ method: 'PATCH', url: '/api/policies/5001' })
+      .flush(null, { status: 500, statusText: 'x' });
+
+    await saved.catch(() => undefined);
+    expect(store.policyEntityMap()[5001]?.renewalPremium).toBe(625_000);
   });
 });
 

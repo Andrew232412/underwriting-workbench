@@ -1,8 +1,28 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, type, withComputed, withMethods, withState } from '@ngrx/signals';
-import { entityConfig, setAllEntities, updateEntity, withEntities } from '@ngrx/signals/entities';
+import {
+  addEntity,
+  entityConfig,
+  removeEntity,
+  setAllEntities,
+  setEntity,
+  updateEntity,
+  withEntities,
+} from '@ngrx/signals/entities';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { EMPTY, catchError, mergeMap, pipe, switchMap, tap } from 'rxjs';
+import {
+  EMPTY,
+  type Observable,
+  catchError,
+  defer,
+  finalize,
+  map,
+  mergeMap,
+  pipe,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 import { type Loadable, toLoadable } from '../../../core/api/loadable';
 import { toAppError } from '../../../core/errors/app-error';
 import { Toasts } from '../../../core/notifications/toasts';
@@ -12,6 +32,7 @@ import type {
   Message,
   MessageStatus,
   Policy,
+  PolicyDraft,
   PolicyStatus,
   Recommendation,
   Winnability,
@@ -47,6 +68,8 @@ interface AccountState {
   readonly winnability: Loadable<Winnability>;
   readonly policyFilter: PolicyFilter;
   readonly messageFilter: MessageFilter;
+  /** Policies with a save in flight (optimistic rows), shown as "Saving…". */
+  readonly savingPolicyIds: readonly number[];
 }
 
 const LOADING = { status: 'loading' } as const;
@@ -59,7 +82,15 @@ const initialState: AccountState = {
   winnability: LOADING,
   policyFilter: { q: '', status: null, group: null },
   messageFilter: { q: '', status: null, group: null },
+  savingPolicyIds: [],
 };
+
+let temporaryId = 0;
+/** Negative ids mark optimistic rows until the server assigns the real one. */
+function nextTemporaryId(): number {
+  temporaryId -= 1;
+  return temporaryId;
+}
 
 export interface Group<T> {
   readonly key: string;
@@ -226,6 +257,70 @@ export const AccountStore = signalStore(
       },
       setMessageFilter(patch: Partial<MessageFilter>): void {
         patchState(store, { messageFilter: { ...store.messageFilter(), ...patch } });
+      },
+      /**
+       * Optimistic create or update. The row changes immediately; on failure it is restored and the
+       * AppError is rethrown so the form can stay open and show what went wrong. Returns a cold
+       * Observable: nothing happens until the caller subscribes (the form does it via exhaustMap).
+       */
+      savePolicy(draft: PolicyDraft, existing: Policy | null): Observable<Policy> {
+        return defer(() => {
+          const accountId = store.account()?.id;
+          if (accountId === undefined) return throwError(() => new Error('No account loaded'));
+          const rowId = existing?.id ?? nextTemporaryId();
+          const markSaving = (saving: boolean) => {
+            const others = store.savingPolicyIds().filter((id) => id !== rowId);
+            patchState(store, { savingPolicyIds: saving ? [...others, rowId] : others });
+          };
+
+          markSaving(true);
+          if (existing) {
+            patchState(store, updateEntity({ id: existing.id, changes: draft }, policyConfig));
+          } else {
+            patchState(store, addEntity({ ...draft, id: rowId, accountId }, policyConfig));
+          }
+
+          const request = existing
+            ? api.updatePolicy(existing.id, draft)
+            : api.createPolicy(accountId, draft);
+          return request.pipe(
+            tap((saved) => {
+              patchState(store, removeEntity(rowId, policyConfig), setEntity(saved, policyConfig));
+            }),
+            catchError((error: unknown) => {
+              patchState(
+                store,
+                existing ? setEntity(existing, policyConfig) : removeEntity(rowId, policyConfig),
+              );
+              return throwError(() => toAppError(error));
+            }),
+            finalize(() => {
+              markSaving(false);
+            }),
+          );
+        });
+      },
+      /** Optimistic: the message shows "Responded" at once and reverts if sending fails. */
+      reply(message: Message, author: string, body: string): Observable<void> {
+        return defer(() => {
+          patchState(
+            store,
+            updateEntity({ id: message.id, changes: { status: 'responded' } }, messageConfig),
+          );
+          return api.reply(message.id, author, body).pipe(
+            map(() => undefined),
+            catchError((error: unknown) => {
+              patchState(
+                store,
+                updateEntity(
+                  { id: message.id, changes: { status: message.status } },
+                  messageConfig,
+                ),
+              );
+              return throwError(() => toAppError(error));
+            }),
+          );
+        });
       },
     };
   }),

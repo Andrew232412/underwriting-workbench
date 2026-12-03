@@ -60,6 +60,30 @@ export interface Policy {
   readonly lossRatio: number | null;
 }
 
+/** Editable fields of a policy (what the form sends). */
+export type PolicyDraft = Omit<Policy, 'id' | 'accountId'>;
+
+export const LINES_OF_BUSINESS: readonly string[] = [
+  'Marine Cargo',
+  'General Liability',
+  'Workers Comp',
+  'Property',
+  'Umbrella',
+  'D&O Liability',
+  'Cyber Liability',
+  'Medical Malpractice',
+  'Environmental Liability',
+  'Product Liability',
+  'Professional Liability',
+];
+
+export const POLICY_STATUSES: readonly PolicyStatus[] = [
+  'Active',
+  'Pending',
+  'Expired',
+  'Cancelled',
+];
+
 export interface WinnabilityFactor {
   readonly id: string;
   readonly label: string;

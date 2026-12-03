@@ -1,11 +1,11 @@
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { type Observable, map } from 'rxjs';
+import { type Observable, concatMap, map } from 'rxjs';
 import { API_BASE_URL } from '../../../core/api/api-base-url';
 import { ApiCache } from '../../../core/api/api-cache';
 import { SKIP_ERROR_TOAST } from '../../../core/errors/error.interceptor';
 import { decodeHtmlEntities } from '../../../shared/util/html-entities';
-import type { Account, Message, Policy, Recommendation, Winnability } from './models';
+import type { Account, Message, Policy, PolicyDraft, Recommendation, Winnability } from './models';
 
 type WithAccountId<T> = T & { accountId: number };
 
@@ -64,12 +64,64 @@ export class AccountApi {
     );
   }
 
+  /**
+   * Backs the async validator. Failures are handled inline by the form (no toast): an unreachable
+   * check must not block the user, the server still rejects duplicates with 409.
+   */
+  isPolicyNumberUnique(policyNumber: string, excludeId: number | null): Observable<boolean> {
+    let params = new HttpParams().set('policyNumber', policyNumber);
+    if (excludeId !== null) params = params.set('excludeId', excludeId);
+    return this.http
+      .get<{ unique: boolean }>(`${this.baseUrl}/policies/check-unique`, {
+        params,
+        context: silent(),
+      })
+      .pipe(map((result) => result.unique));
+  }
+
+  /** Errors are shown inside the form dialog, so no generic toast. */
+  createPolicy(accountId: number, draft: PolicyDraft): Observable<Policy> {
+    return this.http.post<Policy>(
+      `${this.baseUrl}/policies`,
+      { ...draft, accountId },
+      { context: silent() },
+    );
+  }
+
+  updatePolicy(id: number, draft: PolicyDraft): Observable<Policy> {
+    return this.http.patch<Policy>(`${this.baseUrl}/policies/${id}`, draft, { context: silent() });
+  }
+
+  /** Stores the reply, then marks the message as responded. Errors are shown in the reply form. */
+  reply(messageId: number, author: string, body: string): Observable<void> {
+    return this.http
+      .post(
+        `${this.baseUrl}/replies`,
+        { messageId, author, body, sentAt: new Date().toISOString() },
+        { context: silent() },
+      )
+      .pipe(
+        concatMap(() =>
+          this.http.patch(
+            `${this.baseUrl}/messages/${messageId}`,
+            { status: 'responded' },
+            { context: silent() },
+          ),
+        ),
+        map(() => undefined),
+      );
+  }
+
   messages(accountId: number): Observable<Message[]> {
     const params = byAccount(accountId).set('_sort', 'sentAt').set('_order', 'desc');
     return this.http
       .get<Message[]>(`${this.baseUrl}/messages`, { params })
       .pipe(map((messages) => messages.map(toMessage)));
   }
+}
+
+function silent(): HttpContext {
+  return new HttpContext().set(SKIP_ERROR_TOAST, true);
 }
 
 function byAccount(accountId: number): HttpParams {
