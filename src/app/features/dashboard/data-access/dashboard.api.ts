@@ -34,10 +34,8 @@ export class DashboardApi {
   private readonly baseUrl = inject(API_BASE_URL);
 
   workQueue(queue: WorkQueueName): Observable<WorkItem[]> {
-    const params = new HttpParams()
-      .set('queue', queue)
-      .set('_sort', 'createdAt')
-      .set('_order', 'desc');
+    // Server order (as in the mockup); the widget has no sort controls.
+    const params = new HttpParams().set('queue', queue);
     return this.http
       .get<WorkItemDto[]>(`${this.baseUrl}/work-queue`, { params })
       .pipe(map((items) => items.map(toWorkItem)));

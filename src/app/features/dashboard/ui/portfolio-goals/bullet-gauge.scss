@@ -1,0 +1,80 @@
+.gauge {
+  position: relative;
+  display: block;
+  padding-block: 1.5rem 1.75rem;
+}
+
+.gauge__target {
+  position: absolute;
+  inset-block-start: 0;
+  display: grid;
+  justify-items: center;
+  color: var(--color-text-subtle);
+  font-size: var(--text-2xs);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.gauge__target-mark {
+  width: 0;
+  height: 0;
+  border-inline: 0.4rem solid transparent;
+  border-block-start: 0.45rem solid var(--color-primary);
+}
+
+.gauge__track {
+  position: relative;
+  display: flex;
+  height: 1.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.gauge__zone--good {
+  background: var(--color-success);
+}
+
+.gauge__zone--watch {
+  background: var(--color-warning);
+}
+
+.gauge__zone--poor {
+  background: var(--color-danger);
+}
+
+.gauge__value {
+  position: absolute;
+  inset-block: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-on-light);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  transform: translateX(-50%);
+}
+
+.gauge__pointer {
+  position: absolute;
+  inset-block-end: 0;
+  display: grid;
+  justify-items: center;
+  transform: translateX(-50%);
+}
+
+.gauge__pointer-mark {
+  width: 0;
+  height: 0;
+  border-inline: 0.4rem solid transparent;
+  border-block-end: 0.45rem solid var(--color-success);
+}
+
+.gauge__caption {
+  color: var(--color-danger-text);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.gauge__caption--good {
+  color: var(--color-success);
+}

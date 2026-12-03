@@ -1,0 +1,54 @@
+// Grid from the 1920 px mockup: 1035 / 285 / 286 px columns, the accounts table full width below.
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 3.6fr) minmax(15rem, 1fr) minmax(15rem, 1fr);
+  grid-template-areas:
+    'queue goals actions'
+    'queue goals news'
+    'accounts accounts accounts';
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.dashboard__queue {
+  grid-area: queue;
+}
+
+.dashboard__goals {
+  grid-area: goals;
+}
+
+.dashboard__actions {
+  grid-area: actions;
+}
+
+.dashboard__news {
+  grid-area: news;
+}
+
+.dashboard__accounts {
+  grid-area: accounts;
+  margin-block-start: var(--space-6);
+}
+
+// Tablet: the queue takes the full width, the three small widgets share a row below it.
+@media (width < 80rem) {
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'queue queue'
+      'goals actions'
+      'goals news'
+      'accounts accounts';
+    grid-template-rows: auto auto 1fr auto;
+  }
+}
+
+@media (width < 48rem) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'queue' 'goals' 'actions' 'news' 'accounts';
+    grid-template-rows: none;
+  }
+}

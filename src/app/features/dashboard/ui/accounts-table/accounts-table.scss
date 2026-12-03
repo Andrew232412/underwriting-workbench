@@ -1,0 +1,101 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.toolbar__title {
+  margin: 0 var(--space-3) 0 0;
+}
+
+.toolbar__search {
+  flex: 0 1 16rem;
+
+  input {
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-raised);
+
+    &:focus-visible {
+      border-color: var(--color-primary);
+      outline: none;
+    }
+  }
+}
+
+.toolbar__button {
+  min-width: 6.25rem;
+}
+
+.toolbar__count {
+  font-weight: var(--weight-regular);
+}
+
+// Twelve columns fit 1600 px in the mockup with ~8 px side padding; below that the table scrolls.
+.accounts__table {
+  min-width: 78rem;
+
+  th,
+  td {
+    padding-inline: var(--space-2);
+  }
+
+  td {
+    white-space: nowrap;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-inline-start: var(--space-6);
+  }
+}
+
+.accounts__premium {
+  color: var(--color-primary-text);
+  font-weight: var(--weight-semibold);
+}
+
+.accounts__actions {
+  width: 3rem;
+  text-align: end;
+}
+
+.accounts__skeleton {
+  height: 2.5rem;
+}
+
+.group-row th {
+  position: static;
+  padding-block: var(--space-2);
+  background: var(--color-bg-deep);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-transform: none;
+}
+
+.sort-indicator {
+  display: inline-block;
+  width: 0.75rem;
+}
+
+.row-menu-button {
+  width: 2rem;
+  min-height: 2rem;
+  border-color: var(--color-text-muted);
+  border-radius: 50%;
+  font-size: var(--text-lg);
+}
+
+.is-stale {
+  opacity: 0.55;
+}

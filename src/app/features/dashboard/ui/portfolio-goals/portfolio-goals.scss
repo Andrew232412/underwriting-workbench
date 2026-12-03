@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.goals {
+  height: 100%;
+}
+
+.goal + .goal {
+  margin-block-start: var(--space-5);
+}
+
+.goal__label {
+  margin-block-end: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.goal__skeleton-label {
+  width: 60%;
+  height: 0.75rem;
+  margin-block-end: var(--space-3);
+}
+
+.goal__skeleton-bar {
+  height: 1.5rem;
+}
+
+// Progress toward a money target: filled part with the actual amount, target to the right.
+.progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+.progress__track {
+  display: block;
+  height: 1.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-border-strong);
+}
+
+.progress__fill {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--color-primary-deep), var(--color-primary-fill));
+  color: var(--color-text-on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.progress__target {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.progress__percent {
+  grid-column: 1;
+  color: var(--color-text-subtle);
+  font-size: var(--text-2xs);
+  text-align: center;
+}

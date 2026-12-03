@@ -63,6 +63,16 @@
   display: block;
 }
 
+.cell-link {
+  color: inherit;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-primary-text);
+    text-decoration: underline;
+  }
+}
+
 .cell-secondary {
   display: block;
   color: var(--color-text-subtle);

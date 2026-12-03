@@ -1,0 +1,135 @@
+<section class="card work-queue" aria-labelledby="work-queue-title">
+  <h2 id="work-queue-title" class="card__title">Work Queue</h2>
+
+  <div ngTabs>
+    <ul
+      ngTabList
+      class="tabs"
+      aria-label="Work queues"
+      selectionMode="follow"
+      [selectedTab]="queue()"
+      (selectedTabChange)="onTabChange($event)"
+    >
+      @for (tab of queues; track tab.value) {
+        <li ngTab class="tab" [value]="tab.value">
+          {{ tab.label }}
+          @if (counts(); as c) {
+            <span class="tab__count">({{ c[tab.value] }})</span>
+          }
+        </li>
+      }
+    </ul>
+
+    @for (tab of queues; track tab.value) {
+      <div ngTabPanel class="work-queue__panel" [value]="tab.value">
+        @if (tab.value === queue()) {
+          @if (error()) {
+            <app-state-message
+              kind="error"
+              title="Couldn't load the work queue"
+              [message]="error()"
+              actionLabel="Try again"
+              (action)="retry.emit()"
+            />
+          } @else if (!loading() && items().length === 0) {
+            <app-state-message title="Nothing here" message="This queue is empty." />
+          } @else {
+            <div class="work-queue__scroll" [attr.aria-busy]="loading()">
+              <table class="data-table">
+                <caption class="visually-hidden">
+                  {{
+                    tab.label
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Originator</th>
+                    <th scope="col">Client / Line</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Created</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @if (loading() && items().length === 0) {
+                    @for (row of skeletonRows; track row) {
+                      <tr aria-hidden="true">
+                        <td colspan="6"><span class="skeleton work-queue__skeleton"></span></td>
+                      </tr>
+                    }
+                  }
+                  @for (item of items(); track item.id) {
+                    <tr [class.is-stale]="loading()">
+                      <td>
+                        <span class="originator">
+                          <app-avatar [name]="item.originator" [size]="32" />
+                          {{ originatorLabel(item) }}
+                        </span>
+                      </td>
+                      <td>
+                        @if (item.accountId !== null) {
+                          <a
+                            class="cell-primary cell-link"
+                            [routerLink]="['/accounts', item.accountId]"
+                            >{{ item.clientName }}</a
+                          >
+                        } @else {
+                          <span class="cell-primary">{{ item.clientName }}</span>
+                        }
+                        <span class="cell-secondary">{{ item.line }}</span>
+                      </td>
+                      <td>{{ item.type }}</td>
+                      <td>
+                        <span
+                          class="status-dot work-queue__status"
+                          [class]="statusDot[item.status]"
+                          >{{ item.status }}</span
+                        >
+                      </td>
+                      <td>{{ item.createdAt | date }}</td>
+                      <td class="work-queue__actions">
+                        <button
+                          type="button"
+                          class="btn btn--icon row-menu-button"
+                          [cdkMenuTriggerFor]="rowMenu"
+                          [cdkMenuTriggerData]="{ $implicit: item }"
+                          [attr.aria-label]="'Actions for ' + item.clientName"
+                        >
+                          <span aria-hidden="true">⋮</span>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<ng-template #rowMenu let-item>
+  <div class="menu" cdkMenu>
+    @if (item.accountId !== null) {
+      <a class="menu__item" cdkMenuItem [routerLink]="['/accounts', item.accountId]"
+        >Open account</a
+      >
+    }
+    @if (canUpdate() && item.status !== 'Completed') {
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        (cdkMenuItemTriggered)="complete.emit(item)"
+      >
+        Mark as completed
+      </button>
+    }
+    @if (item.accountId === null && (!canUpdate() || item.status === 'Completed')) {
+      <span class="menu__label">No actions available</span>
+    }
+  </div>
+</ng-template>

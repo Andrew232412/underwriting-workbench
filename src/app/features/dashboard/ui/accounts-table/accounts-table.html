@@ -1,0 +1,305 @@
+<section class="card accounts" aria-labelledby="accounts-title">
+  <div class="toolbar">
+    <h2 id="accounts-title" class="card__title toolbar__title">My accounts</h2>
+
+    <div class="toolbar__search" role="search">
+      <label class="visually-hidden" for="accounts-search">Search accounts</label>
+      <input
+        id="accounts-search"
+        type="search"
+        placeholder="Search"
+        autocomplete="off"
+        [value]="query().q"
+        (input)="onSearchInput($event)"
+      />
+    </div>
+
+    <button type="button" class="btn btn--outline toolbar__button" [cdkMenuTriggerFor]="filterMenu">
+      Filter
+      @if (activeFilterCount() > 0) {
+        <span class="toolbar__count">({{ activeFilterCount() }})</span>
+      }
+    </button>
+    <button type="button" class="btn btn--outline toolbar__button" [cdkMenuTriggerFor]="sortMenu">
+      Sort
+      @if (sortLabel(); as label) {
+        <span class="visually-hidden">, currently {{ label }}</span>
+      }
+    </button>
+    <button type="button" class="btn btn--outline toolbar__button" [cdkMenuTriggerFor]="groupMenu">
+      Group
+      @if (groupLabel(); as label) {
+        <span class="toolbar__count">: {{ label }}</span>
+      }
+    </button>
+    @if (canCreate()) {
+      <a class="btn btn--primary toolbar__button" routerLink="/submissions">
+        <span aria-hidden="true">+</span> New
+        <span class="visually-hidden">submission</span>
+      </a>
+    }
+  </div>
+
+  @if (error()) {
+    <app-state-message
+      kind="error"
+      title="Couldn't load your accounts"
+      [message]="error()"
+      actionLabel="Try again"
+      (action)="retry.emit()"
+    />
+  } @else if (!loading() && rowCount() === 0) {
+    <app-state-message
+      title="No accounts match"
+      [message]="
+        hasCriteria() ? 'Try a different search or clear the filters.' : 'You have no accounts yet.'
+      "
+      [actionLabel]="hasCriteria() ? 'Clear filters' : null"
+      (action)="clearCriteria()"
+    />
+  } @else {
+    <div class="table-scroll" [attr.aria-busy]="loading()">
+      <table class="data-table accounts__table">
+        <caption class="visually-hidden">
+          My accounts
+        </caption>
+        <thead>
+          <tr>
+            @for (column of columns; track column.label) {
+              <th
+                scope="col"
+                [attr.aria-sort]="ariaSort(column.sortField)"
+                [class.cell-number]="column.numeric"
+              >
+                @if (column.sortField; as field) {
+                  <button type="button" class="sort-button" (click)="sortBy(field)">
+                    {{ column.label }}
+                    <span class="sort-indicator" aria-hidden="true">{{
+                      ariaSort(field) === 'ascending'
+                        ? '↑'
+                        : ariaSort(field) === 'descending'
+                          ? '↓'
+                          : ''
+                    }}</span>
+                  </button>
+                } @else {
+                  {{ column.label }}
+                }
+              </th>
+            }
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (showSkeleton()) {
+            @for (row of skeletonRows; track row) {
+              <tr aria-hidden="true">
+                <td [attr.colspan]="columns.length + 1">
+                  <span class="skeleton accounts__skeleton"></span>
+                </td>
+              </tr>
+            }
+          }
+          @for (group of groups(); track group.key) {
+            @if (group.key) {
+              <tr class="group-row">
+                <th scope="colgroup" [attr.colspan]="columns.length + 1">
+                  {{ group.key }} <span class="muted">· {{ group.rows.length }}</span>
+                </th>
+              </tr>
+            }
+            @for (account of group.rows; track account.id) {
+              <tr [class.is-stale]="loading()">
+                <td>
+                  <a class="cell-primary cell-link" [routerLink]="['/accounts', account.id]">{{
+                    account.name
+                  }}</a>
+                  <span class="cell-secondary">{{ account.accountType }}</span>
+                </td>
+                <td>{{ account.primaryLine }}</td>
+                <td>{{ account.broker }}</td>
+                <td>{{ account.renewalDate | date }}</td>
+                <td class="cell-number accounts__premium">
+                  {{ account.premium | compactCurrency }}
+                </td>
+                <td class="cell-number">{{ account.ratedPremium | compactCurrency }}</td>
+                <td>
+                  <span class="badge" [class]="'badge--' + toneOf(account.lossRatio)"
+                    >{{ account.lossRatio }}%</span
+                  >
+                </td>
+                <td>
+                  <span class="badge badge--appetite">{{ account.appetite }}</span>
+                </td>
+                <td>
+                  <span class="status-dot" [class]="statusDot[account.status]">{{
+                    account.status
+                  }}</span>
+                </td>
+                <td>
+                  <span class="badge badge--outline"
+                    ><span class="visually-hidden">Triage score </span
+                    >{{ account.triageScore }}</span
+                  >
+                </td>
+                <td><app-winnability-meter [level]="account.winnability" /></td>
+                <td class="accounts__actions">
+                  <button
+                    type="button"
+                    class="btn btn--icon row-menu-button"
+                    [cdkMenuTriggerFor]="rowMenu"
+                    [cdkMenuTriggerData]="{ $implicit: account }"
+                    [attr.aria-label]="'Actions for ' + account.name"
+                  >
+                    <span aria-hidden="true">⋮</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginator
+      label="Accounts pages"
+      [page]="query().page"
+      [pageSize]="pageSize()"
+      [total]="total()"
+      (pageChange)="change({ page: $event })"
+    />
+  }
+</section>
+
+<ng-template #filterMenu>
+  <div class="menu" cdkMenu>
+    <p class="menu__label" id="filter-status-label">Status</p>
+    <div cdkMenuGroup role="group" aria-labelledby="filter-status-label">
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItemRadio
+        [cdkMenuItemChecked]="query().status === null"
+        (cdkMenuItemTriggered)="change({ status: null })"
+      >
+        <span class="menu__check" aria-hidden="true">{{ query().status === null ? '●' : '' }}</span>
+        Any status
+      </button>
+      @for (status of statuses; track status) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="query().status === status"
+          (cdkMenuItemTriggered)="change({ status })"
+        >
+          <span class="menu__check" aria-hidden="true">{{
+            query().status === status ? '●' : ''
+          }}</span>
+          {{ status }}
+        </button>
+      }
+    </div>
+    <hr class="menu__separator" />
+    <p class="menu__label" id="filter-appetite-label">Appetite</p>
+    <div cdkMenuGroup role="group" aria-labelledby="filter-appetite-label">
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItemRadio
+        [cdkMenuItemChecked]="query().appetite === null"
+        (cdkMenuItemTriggered)="change({ appetite: null })"
+      >
+        <span class="menu__check" aria-hidden="true">{{
+          query().appetite === null ? '●' : ''
+        }}</span>
+        Any appetite
+      </button>
+      @for (appetite of appetites; track appetite) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="query().appetite === appetite"
+          (cdkMenuItemTriggered)="change({ appetite })"
+        >
+          <span class="menu__check" aria-hidden="true">{{
+            query().appetite === appetite ? '●' : ''
+          }}</span>
+          {{ appetite }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #sortMenu>
+  <div class="menu" cdkMenu>
+    <div cdkMenuGroup role="group" aria-label="Sort by">
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItemRadio
+        [cdkMenuItemChecked]="query().sort === null"
+        (cdkMenuItemTriggered)="change({ sort: null })"
+      >
+        <span class="menu__check" aria-hidden="true">{{ query().sort === null ? '●' : '' }}</span>
+        Default order
+      </button>
+      @for (option of sortOptions; track option.field) {
+        @for (direction of directions; track direction) {
+          <button
+            type="button"
+            class="menu__item"
+            cdkMenuItemRadio
+            [cdkMenuItemChecked]="
+              query().sort?.field === option.field && query().sort?.direction === direction
+            "
+            (cdkMenuItemTriggered)="change({ sort: { field: option.field, direction } })"
+          >
+            <span class="menu__check" aria-hidden="true">{{
+              query().sort?.field === option.field && query().sort?.direction === direction
+                ? '●'
+                : ''
+            }}</span>
+            {{ option.label }} {{ direction === 'asc' ? '(ascending)' : '(descending)' }}
+          </button>
+        }
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #groupMenu>
+  <div class="menu" cdkMenu>
+    <div cdkMenuGroup role="group" aria-label="Group by">
+      @for (option of groupOptions; track option.label) {
+        <button
+          type="button"
+          class="menu__item"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="query().group === option.field"
+          (cdkMenuItemTriggered)="change({ group: option.field })"
+        >
+          <span class="menu__check" aria-hidden="true">{{
+            query().group === option.field ? '●' : ''
+          }}</span>
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #rowMenu let-account>
+  <div class="menu" cdkMenu>
+    <button
+      type="button"
+      class="menu__item"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="open.emit(account)"
+    >
+      Open account
+    </button>
+  </div>
+</ng-template>

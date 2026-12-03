@@ -30,12 +30,9 @@ export const appConfig: ApplicationConfig = {
       withPreloading(PreloadAllModules),
     ),
     { provide: TitleStrategy, useClass: PageTitleStrategy },
-    // API dates are calendar dates ("2025-04-16"); formatting them in UTC keeps the day stable in
-    // every time zone. MM/dd/yyyy is the mockup's format.
-    {
-      provide: DATE_PIPE_DEFAULT_OPTIONS,
-      useValue: { dateFormat: 'MM/dd/yyyy', timezone: 'UTC' },
-    },
+    // MM/dd/yyyy is the mockup's format. No timezone override: DatePipe already reads date-only
+    // strings ("2025-04-16") as local calendar dates (see docs/wiki/gotchas.md).
+    { provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { dateFormat: 'MM/dd/yyyy' } },
     provideApi(),
   ],
 };

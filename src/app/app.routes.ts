@@ -4,13 +4,13 @@ const comingSoon = () => import('./core/pages/system-pages').then((m) => m.Comin
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-  // Dashboard and Account features replace these placeholders in their own PRs.
   {
     path: 'dashboard',
     title: 'Dashboard',
-    loadComponent: comingSoon,
-    data: { section: 'Dashboard' },
+    loadChildren: () =>
+      import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
   },
+  // The account feature replaces this placeholder in its own PR.
   { path: 'accounts', title: 'Accounts', loadComponent: comingSoon, data: { section: 'Accounts' } },
   { path: 'brokers', title: 'Brokers', loadComponent: comingSoon, data: { section: 'Brokers' } },
   {

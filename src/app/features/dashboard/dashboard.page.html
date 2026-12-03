@@ -1,0 +1,47 @@
+<h1 class="visually-hidden">Dashboard</h1>
+
+<div class="dashboard">
+  <app-work-queue
+    class="dashboard__queue"
+    [queue]="workQueue.queue()"
+    [items]="workQueue.items()"
+    [counts]="workQueue.counts()"
+    [loading]="workQueue.isLoading()"
+    [error]="workQueue.requestError()"
+    [currentUser]="currentUser()"
+    [canUpdate]="session.can('task:update')"
+    (queueChange)="workQueue.select($event)"
+    (retry)="workQueue.retry()"
+    (complete)="completeTask($event)"
+  />
+
+  <app-portfolio-goals
+    class="dashboard__goals"
+    [goals]="insights.goals()"
+    [lossRatioDelta]="insights.lossRatioDelta()"
+    [retentionOnTarget]="insights.retentionOnTarget()"
+    [newBusiness]="insights.newBusiness()"
+    [annualGwp]="insights.annualGwp()"
+    (retry)="insights.loadGoals()"
+  />
+
+  <app-quick-actions class="dashboard__actions" [canWrite]="session.can('policy:write')" />
+
+  <app-market-news class="dashboard__news" [news]="insights.news()" (retry)="insights.loadNews()" />
+
+  <app-accounts-table
+    class="dashboard__accounts"
+    [query]="accounts.query()"
+    [groups]="accounts.groups()"
+    [total]="accounts.total()"
+    [pageSize]="accounts.pageSize()"
+    [loading]="accounts.isLoading()"
+    [error]="accounts.requestError()"
+    [hasCriteria]="accounts.hasCriteria()"
+    [activeFilterCount]="accounts.activeFilterCount()"
+    [canCreate]="session.can('policy:write')"
+    (queryChange)="accounts.update($event.patch, { replaceUrl: $event.replaceUrl })"
+    (retry)="accounts.retry()"
+    (open)="openAccount($event)"
+  />
+</div>

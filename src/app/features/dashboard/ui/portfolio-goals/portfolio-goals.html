@@ -1,0 +1,104 @@
+<section
+  class="card goals"
+  aria-labelledby="goals-title"
+  [attr.aria-busy]="goals().status === 'loading'"
+>
+  <h2 id="goals-title" class="card__title">Portfolio goals</h2>
+
+  @switch (goals().status) {
+    @case ('loading') {
+      @for (block of [1, 2, 3, 4]; track block) {
+        <div class="goal" aria-hidden="true">
+          <span class="skeleton goal__skeleton-label"></span>
+          <span class="skeleton goal__skeleton-bar"></span>
+        </div>
+      }
+    }
+    @case ('error') {
+      <app-state-message
+        kind="error"
+        title="Couldn't load goals"
+        actionLabel="Try again"
+        (action)="retry.emit()"
+      />
+    }
+    @case ('success') {
+      @if (value(); as g) {
+        <div class="goal">
+          <h3 class="goal__label">Portfolio loss ratio target</h3>
+          <app-bullet-gauge
+            [value]="g.lossRatio.actual"
+            [target]="g.lossRatio.target"
+            [zones]="lossRatioZones()"
+            [valueLabel]="g.lossRatio.actual + '%'"
+            [targetLabel]="'TG:' + g.lossRatio.target + '%'"
+            [caption]="
+              (lossRatioDelta()?.label ?? '') + (lossRatioDelta()?.good ? ' (GOOD)' : ' (HIGH)')
+            "
+            [captionGood]="lossRatioDelta()?.good ?? true"
+            [label]="lossRatioLabel()"
+          />
+        </div>
+
+        <div class="goal">
+          <h3 class="goal__label">Renewal retention</h3>
+          <app-bullet-gauge
+            [min]="60"
+            [value]="g.renewalRetention.actual"
+            [target]="(g.renewalRetention.targetMin + g.renewalRetention.targetMax) / 2"
+            [zones]="retentionZones()"
+            [valueLabel]="g.renewalRetention.actual + '%'"
+            [targetLabel]="
+              'TG:' + g.renewalRetention.targetMin + '-' + g.renewalRetention.targetMax + '%'
+            "
+            [caption]="retentionOnTarget() ? 'ON TARGET' : 'OFF TARGET'"
+            [captionGood]="retentionOnTarget() ?? true"
+            [label]="retentionLabel()"
+          />
+        </div>
+
+        @if (newBusiness(); as nb) {
+          <div class="goal">
+            <h3 class="goal__label">New business target</h3>
+            <div class="progress" role="img" [attr.aria-label]="progressLabel('New business', nb)">
+              <span class="progress__track" aria-hidden="true">
+                <span class="progress__fill" [style.width.%]="nb.percent">{{
+                  nb.actual | compactCurrency
+                }}</span>
+              </span>
+              <span class="progress__target" aria-hidden="true">{{
+                nb.target | compactCurrency
+              }}</span>
+              <span class="progress__percent" [style.width.%]="nb.percent" aria-hidden="true"
+                >{{ nb.percent }}%</span
+              >
+            </div>
+          </div>
+        }
+
+        @if (annualGwp(); as gwp) {
+          <div class="goal">
+            <h3 class="goal__label">Annual GWP target</h3>
+            <div
+              class="progress"
+              role="img"
+              [attr.aria-label]="progressLabel('Annual gross written premium', gwp)"
+            >
+              <span class="progress__track" aria-hidden="true">
+                <span class="progress__fill" [style.width.%]="gwp.percent">{{
+                  gwp.actual | compactCurrency
+                }}</span>
+              </span>
+              <span class="progress__target" aria-hidden="true">{{
+                gwp.target | compactCurrency
+              }}</span>
+              <span class="progress__percent" [style.width.%]="gwp.percent" aria-hidden="true"
+                >{{ gwp.percent }}%</span
+              >
+            </div>
+          </div>
+        }
+      }
+    }
+  }
+</section>
